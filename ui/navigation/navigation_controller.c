@@ -3,6 +3,35 @@
 #include "encoder_driver.h"
 #include "esp_log.h"
 
+typedef enum {
+    NAV_BAR,
+    NAV_HOME_POPUP,
+} nav_scope_t;
+
+typedef struct {
+    const char *name;
+    nav_scope_t scope;
+    nav_scope_t destination;
+    lv_obj_t *object;
+} nav_item_t;
+
+/* Within a scope, table order is rotary order. The first item receives focus
+ * on entry. A destination equal to the current scope keeps focus in place. */
+static nav_item_t items[] = {
+    {"btn_home",     NAV_BAR,        NAV_HOME_POPUP, NULL},
+    {"btn_stats",    NAV_BAR,        NAV_BAR,        NULL},
+    {"btn_settings", NAV_BAR,        NAV_BAR,        NULL},
+    {"btn_focus",    NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
+    {"btn_break",    NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
+    {"btn_streak",   NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
+    {"btn_exit",     NAV_HOME_POPUP, NAV_BAR,        NULL},
+};
+
+static lv_obj_t *owner_screen;
+static lv_group_t *group; 
+static lv_indev_t *encoder;
+static nav_scope_t active_scope;
+
 static void read_encoder(lv_indev_t *indev, lv_indev_data_t *data)
 {
     (void)indev;
@@ -11,40 +40,68 @@ static void read_encoder(lv_indev_t *indev, lv_indev_data_t *data)
     data->state = encoder_driver_is_pressed() ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
-static void select_nav_button(lv_event_t *event)
+static void enter_scope(nav_scope_t scope)
 {
-    lv_obj_t *selected = lv_event_get_target_obj(event);
-    lv_group_t *group = lv_obj_get_group(selected);
-    uint32_t count = lv_group_get_obj_count(group);
+    lv_group_remove_all_objs(group);
+    active_scope = scope;
+    lv_group_set_editing(group, false);
+    for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
+        if (items[i].scope == scope) {
+            lv_group_add_obj(group, items[i].object);
+        }
+    }
+}
 
-    for (uint32_t i = 0; i < count; i++)
-    {
-        lv_obj_t *button = lv_group_get_obj_by_index(group, i);
-        lv_obj_set_checked(button, button == selected);
+static void select_tab(lv_obj_t *selected)
+{
+    for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
+        if (items[i].scope == NAV_BAR) {
+            lv_obj_set_checked(items[i].object, items[i].object == selected);
+        }
+    }
+}
+
+static void on_short_click(lv_event_t *event)
+{
+    const nav_item_t *item = lv_event_get_user_data(event);
+    if (item->scope != active_scope) return;
+    if (active_scope == NAV_BAR) select_tab(item->object);
+    if (item->destination != active_scope) enter_scope(item->destination);
+}
+
+static void on_screen_delete(lv_event_t *event)
+{
+    if (lv_event_get_target_obj(event) != owner_screen) return;
+    lv_indev_delete(encoder);
+    lv_group_delete(group);
+    encoder = NULL;
+    group = NULL;
+    owner_screen = NULL;
+    for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
+        items[i].object = NULL;
     }
 }
 
 esp_err_t navigation_controller_init(lv_obj_t *screen)
 {
-    static const char *const names[] = {"btn_home", "btn_stats", "btn_settings"};
-    enum { BUTTON_COUNT = sizeof(names) / sizeof(names[0]) };
-    lv_obj_t *buttons[BUTTON_COUNT];
-    for (size_t i = 0; i < BUTTON_COUNT; i++)
-    {
-        buttons[i] = lv_obj_find_by_name(screen, names[i]);
-        if (buttons[i] == NULL)
-        {
-            ESP_LOGE("NAV", "Missing navigation button: %s", names[i]);
+    if (!screen) return ESP_ERR_INVALID_ARG;
+    if (screen == owner_screen) return ESP_OK;
+    if (owner_screen) return ESP_ERR_INVALID_STATE;
+
+    for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
+        items[i].object = lv_obj_find_by_name(screen, items[i].name);
+        if (!items[i].object) {
+            ESP_LOGE("NAV", "Missing navigation button: %s", items[i].name);
             return ESP_ERR_NOT_FOUND;
         }
     }
 
-    lv_group_t *group = lv_group_create();
-    if (group == NULL) return ESP_ERR_NO_MEM;
-    lv_indev_t *encoder = lv_indev_create();
-    if (encoder == NULL)
-    {
+    group = lv_group_create();
+    if (!group) return ESP_ERR_NO_MEM;
+    encoder = lv_indev_create();
+    if (!encoder) {
         lv_group_delete(group);
+        group = NULL;
         return ESP_ERR_NO_MEM;
     }
 
@@ -53,12 +110,12 @@ esp_err_t navigation_controller_init(lv_obj_t *screen)
     lv_indev_set_read_cb(encoder, read_encoder);
     lv_timer_set_period(lv_indev_get_read_timer(encoder), 10);
 
-    for (size_t i = 0; i < BUTTON_COUNT; i++)
-    {
-        lv_group_add_obj(group, buttons[i]);
-        lv_obj_add_event_cb(buttons[i], select_nav_button, LV_EVENT_SHORT_CLICKED, NULL);
+    owner_screen = screen;
+    lv_obj_add_event_cb(screen, on_screen_delete, LV_EVENT_DELETE, NULL);
+    for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
+        lv_obj_add_event_cb(items[i].object, on_short_click, LV_EVENT_SHORT_CLICKED, &items[i]);
     }
-    /* LVGL focuses the first button added to the group. Home is also the initial selection. */
-    lv_obj_set_checked(buttons[0], true);
+    enter_scope(NAV_BAR);
+    select_tab(lv_group_get_focused(group));
     return ESP_OK;
 }

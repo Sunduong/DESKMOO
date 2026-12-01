@@ -1,15 +1,9 @@
 <screen>
-	<view style_bg_color="0x173c19">
-		<!-- Title -->
-		<lv_label
-			text="DESKMOO"
-			align="top_mid"
-			y="30"
-			style_text_color="0xFFFFFF"
-		/>
-
+	<view style_bg_color="0x173c19" style_bg_image_src="home_background">
 		<!-- Navigation bar -->
 		<!-- Navigation bar background -->
+		<home_worker align="bottom_left" x="0" y="0" />
+		<lv_image src="top_nav" align="top_mid" />
 		<lv_image src="nav_default" align="bottom_mid" />
 
 		<!-- HOME button -->
@@ -67,6 +61,140 @@
 			style_bg_image_src-focused="settings_focused"
 			style_bg_image_src-checked="settings_selected"
 			style_bg_image_src-checked-focused="settings_focused_selected"
+		/>
+
+		<lv_image src="home_parent" x="255" y="25" />
+		<lv_button
+			name="btn_focus"
+			x="267"
+			y="56"
+			width="193"
+			height="49"
+			style_bg_opa="0"
+			style_border_width="0"
+			style_shadow_width="0"
+			style_outline_width="0"
+			style_radius="0"
+			style_pad_all="0"
+			style_bg_image_src="focus"
+			style_bg_image_src-focused="focus_highlight"
+			style_text_color="0xA5B4D8"
+			style_text_color-focused="0x42E8FF"
+		>
+			<lv_label
+				text="FOCUS TIME"
+				x="50"
+				y="10"
+				style_text_font="deskmoo_font_small"
+			/>
+			<lv_label
+				name="focus_value"
+				text="25:00"
+				x="48"
+				y="20"
+				style_text_font="latin_font_large_monospaced"
+			/>
+		</lv_button>
+
+		<lv_button
+			name="btn_break"
+			x="267"
+			y="108"
+			width="193"
+			height="49"
+			style_bg_opa="0"
+			style_border_width="0"
+			style_shadow_width="0"
+			style_outline_width="0"
+			style_radius="0"
+			style_pad_all="0"
+			style_bg_image_src="break_time"
+			style_bg_image_src-focused="break_time_highlight"
+			style_text_color="0xA5B4D8"
+			style_text_color-focused="0x42E8FF"
+		>
+			<lv_label
+				text="STRETCH BREAK"
+				x="50"
+				y="10"
+				style_text_font="deskmoo_font_small"
+			/>
+			<lv_label
+				text="IN 5 MIN"
+				x="50"
+				y="23"
+				style_text_font="deskmoo_font_pico8_large"
+			/>
+		</lv_button>
+		<lv_button
+			name="btn_streak"
+			x="267"
+			y="160"
+			width="193"
+			height="49"
+			style_bg_opa="0"
+			style_border_width="0"
+			style_shadow_width="0"
+			style_outline_width="0"
+			style_radius="0"
+			style_pad_all="0"
+			style_bg_image_src="streak"
+			style_bg_image_src-focused="streak_highlight"
+			style_text_color="0xA5B4D8"
+			style_text_color-focused="0x42E8FF"
+		>
+			<lv_label
+				text="STREAK"
+				x="50"
+				y="10"
+				style_text_font="deskmoo_font_small"
+			/>
+			<lv_label
+				text="7 DAYS"
+				x="50"
+				y="23"
+				style_text_font="deskmoo_font_pico8_large"
+			/>
+		</lv_button>
+		<lv_button
+			name="btn_exit"
+			x="275"
+			y="38"
+			width="14"
+			height="13"
+			style_bg_opa="0"
+			style_border_width="0"
+			style_shadow_width="0"
+			style_outline_width="0"
+			style_radius="0"
+			style_pad_all="0"
+			style_bg_image_src="home_exit"
+			style_bg_image_src-focused="home_exit_highlight"
+		/>
+
+		<lv_label
+			text="10:30"
+			x="213"
+			y="5"
+			style_text_font="latin_font_small_monospaced"
+			style_text_color="0xffffff"
+			style_text_letter_space="0"
+		/>
+		<lv_label
+			text="TODAY"
+			x="300"
+			y="40"
+			style_text_font="deskmoo_font_medium"
+			style_text_color="0x5b5692"
+			style_text_letter_space="2"
+		/>
+		<lv_label
+			text="TODAY"
+			x="300"
+			y="38"
+			style_text_font="deskmoo_font_medium"
+			style_text_color="0xA5B4D8"
+			style_text_letter_space="2"
 		/>
 	</view>
 </screen>

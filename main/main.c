@@ -6,18 +6,13 @@
 #include "esp_log.h"
 #include "esp_err.h"
 #include "esp_timer.h"
-#include "mascot_renderer.h"
 #include "lvgl.h"
 #include "encoder_driver.h"
-#include "navigation_controller.h"
-#include "DESKMOO_UI.h"
+#include "deskmoo_ui_app.h"
 
 static const char *TAG = "APP_MAIN";
 lcd_t lcd;
 
-#define MASCOT_X_POSITION                           191
-#define MASCOT_Y_POSITION                           47
-#define MASCOT_FRAME_PERIOD_MS                      180
 #define NAV_BAR_WIDTH                               480
 #define NAV_BAR_HEIGHT                              32
 #define DRAW_LINES                                  16
@@ -97,27 +92,6 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     lv_display_flush_ready(display);
 }
 
-static void deskmoo_test_click_callback(lv_timer_t *timer)
-{
-    lv_obj_t *home_btn = lv_timer_get_user_data(timer);
-
-    lv_obj_send_event(home_btn, LV_EVENT_SHORT_CLICKED, NULL);
-}
-
-static void deskmoo_home_button_event_callback(lv_event_t * event)
-{
-    lv_obj_t *label = lv_event_get_user_data(event);
-
-    static uint8_t count = 0;
-    count++;
-
-    if (count > 10)
-    {
-        count = 0;
-    }
-    lv_label_set_text_fmt(label, "HOME %u", count);
-}
-
 lv_display_t *deskmoo_lvgl_display_init(lcd_t *lcd)
 {
     lv_display_t *display = lv_display_create(lcd->width, lcd->height);
@@ -147,44 +121,11 @@ static void deskmoo_lvgl_task(void *pvParameters)
     }
 
     lv_display_set_default(display);
-    DESKMOO_UI_init("");
-    lv_obj_t *home = screen_home_create();
-    lv_screen_load(home);
-    ESP_ERROR_CHECK_WITHOUT_ABORT(navigation_controller_init(home));
+    ESP_ERROR_CHECK_WITHOUT_ABORT(deskmoo_ui_start());
     while (true)
     {
         lv_timer_handler();
         vTaskDelay(1); // Một FreeRTOS tick, không phải mặc định 1 ms.
-    }
-}
-
-static void mascot_animation_task(void *pvParameters)
-{
-    uint8_t frame = 0;
-    TickType_t last_wake_time = xTaskGetTickCount();
-
-    while (1)
-    {
-        ESP_LOGI("MASCOT", "FRAME %u START", frame);
-        int64_t start = esp_timer_get_time();
-        esp_err_t err = mascot_draw_frame(&lcd, background_rgb666, lcd.width, lcd.height, MASCOT_X_POSITION, MASCOT_Y_POSITION, frame);
-        int64_t elapsed = esp_timer_get_time() - start;
-
-        if (err != ESP_OK)
-        {
-            ESP_LOGE("MASCOT", "Failed to draw mascot frame %u: %s", frame, esp_err_to_name(err));
-        }
-        else
-        {
-            ESP_LOGI("MASCOT", "Frame %u rendered in %.2f ms", frame, elapsed / 1000.0);
-        }
-        ESP_LOGI("MASCOT", "FRAME %u END, err=%s", frame, esp_err_to_name(err));
-        frame++;
-        if (frame >= MASCOT_FRAME_COUNT)
-        {
-            frame = 0;
-        }
-        vTaskDelayUntil(&last_wake_time, pdMS_TO_TICKS(MASCOT_FRAME_PERIOD_MS));
     }
 }
 
@@ -201,13 +142,6 @@ void app_main(void)
     ESP_ERROR_CHECK(encoder_driver_init());
     ESP_LOGI(TAG, "KY-040 Encoder initialized!");
 
-    uint64_t start_timer = esp_timer_get_time();
-    lcd_draw_bitmap(&lcd, 0, 0, lcd.width - 1, lcd.height - 1, background_rgb666);
-    uint64_t end_timer = esp_timer_get_time();
-    uint64_t elapsed_time_us = end_timer - start_timer;
-    ESP_LOGI(TAG, "RGB666 background transfer complete in %.2f ms", elapsed_time_us / 1000.0);
-
-    xTaskCreate(mascot_animation_task, "Mascot Animation Task", 4096, NULL, 5, NULL);
     // xTaskCreate(deskmoo_lvgl_task, "Deskmoo LVGL Task", 8192, NULL, 4, NULL);
     xTaskCreate(deskmoo_lvgl_task, "Deskmoo LVGL Task", 8192, NULL, 4, NULL);
 }

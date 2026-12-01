@@ -89,7 +89,13 @@ static inline int32_t DESKMOO_UI_style_transition_bezier_path_helper(const lv_an
  * Fonts
  *----------------*/
 
-
+/* Targets: any */
+extern lv_font_t * latin_font_large_monospaced;
+extern lv_font_t * latin_font_small_monospaced;
+extern lv_font_t * deskmoo_font_pico8_large;
+extern lv_font_t * deskmoo_font_small;
+extern lv_font_t * deskmoo_font_medium;
+extern lv_font_t * deskmoo_font_large;
 
 
 /*----------------
@@ -97,6 +103,16 @@ static inline int32_t DESKMOO_UI_style_transition_bezier_path_helper(const lv_an
  *----------------*/
 
 /* Targets: any */
+extern const void * home_background;
+extern const void * frame_00;
+extern const void * frame_01;
+extern const void * frame_02;
+extern const void * frame_03;
+extern const void * frame_04;
+extern const void * frame_05;
+extern const void * frame_06;
+extern const void * frame_07;
+extern const void * top_nav;
 extern const void * nav_default;
 extern const void * home_focused;
 extern const void * home_selected;
@@ -107,6 +123,21 @@ extern const void * stats_focused_selected;
 extern const void * settings_focused;
 extern const void * settings_selected;
 extern const void * settings_focused_selected;
+extern const void * home_parent;
+extern const void * focus;
+extern const void * focus_highlight;
+extern const void * break_time;
+extern const void * break_time_highlight;
+extern const void * streak;
+extern const void * streak_highlight;
+extern const void * home_exit;
+extern const void * home_exit_highlight;
+extern const void * worker_base;
+extern const void * worker_move1;
+extern const void * worker_move2;
+extern const void * worker_move3;
+extern const void * worker_move4;
+extern const void * worker_move5;
 
 /*----------------
  * Subjects
@@ -139,6 +170,7 @@ void DESKMOO_UI_init_gen(const char * asset_path);
  **********************/
 
 /*Include all the widgets, components and screens of this library*/
+#include "components/home_worker_gen.h"
 #include "screens/screen_home_gen.h"
 
 #ifdef __cplusplus

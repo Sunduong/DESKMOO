@@ -13,67 +13,253 @@
 
 	<images>
 		<data
+			name="home_background"
+			src_path="images/background/home_background.png"
+			color_format="rgb565"
+		/>
+
+		<data
+			name="frame_00"
+			src_path="images/mascot/frame_00.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_01"
+			src_path="images/mascot/frame_01.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_02"
+			src_path="images/mascot/frame_02.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_03"
+			src_path="images/mascot/frame_03.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_04"
+			src_path="images/mascot/frame_04.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_05"
+			src_path="images/mascot/frame_05.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_06"
+			src_path="images/mascot/frame_06.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="frame_07"
+			src_path="images/mascot/frame_07.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="top_nav"
+			src_path="images/navigation/top_nav.png"
+			color_format="i8"
+		/>
+
+		<data
 			name="nav_default"
 			src_path="images/navigation/nav_default.png"
-			color_format="rgb565a8"
+			color_format="i8"
 		/>
 
 		<!-- HOME -->
 		<data
 			name="home_focused"
 			src_path="images/navigation/home_focused.png"
-			color_format="rgb565a8"
+			color_format="i8"
 		/>
 		<data
 			name="home_selected"
 			src_path="images/navigation/home_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 		<data
 			name="home_focused_selected"
 			src_path="images/navigation/home_focused_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 
 		<!-- STATS -->
 		<data
 			name="stats_focused"
 			src_path="images/navigation/stats_focused.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 		<data
 			name="stats_selected"
 			src_path="images/navigation/stats_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 		<data
 			name="stats_focused_selected"
 			src_path="images/navigation/stats_focused_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 
 		<!-- SETTINGS -->
 		<data
 			name="settings_focused"
 			src_path="images/navigation/settings_focused.png"
-			color_format="rgb565a8"
+			color_format="i8"
 		/>
 		<data
 			name="settings_selected"
 			src_path="images/navigation/settings_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
 		/>
 		<data
 			name="settings_focused_selected"
 			src_path="images/navigation/settings_focused_selected.png"
-			color_format="rgb565a8"
+			color_format="i4"
+		/>
+
+		<!-- HOME POPUP -->
+		<data
+			name="home_parent"
+			src_path="images/popup/home/parent.png"
+			color_format="i8"
+		/>
+
+		<data
+			name="focus"
+			src_path="images/popup/home/child1.png"
+			color_format="i8"
+		/>
+		<data
+			name="focus_highlight"
+			src_path="images/popup/home/child1_highlight.png"
+			color_format="i8"
+		/>
+		<data
+			name="break_time"
+			src_path="images/popup/home/child2.png"
+			color_format="i8"
+		/>
+		<data
+			name="break_time_highlight"
+			src_path="images/popup/home/child2_highlight.png"
+			color_format="i8"
+		/>
+		<data
+			name="streak"
+			src_path="images/popup/home/child3.png"
+			color_format="i8"
+		/>
+		<data
+			name="streak_highlight"
+			src_path="images/popup/home/child3_highlight.png"
+			color_format="i8"
+		/>
+		<data
+			name="home_exit"
+			src_path="images/popup/home/exit.png"
+			color_format="i2"
+		/>
+		<data
+			name="home_exit_highlight"
+			src_path="images/popup/home/exit_highlight.png"
+			color_format="i2"
+		/>
+
+		<!-- HOME MASCOT -->
+		<data
+			name="worker_base"
+			src_path="images/background/home/focus/parts/base.png"
+			color_format="i8"
+		/>
+		<data
+			name="worker_move1"
+			src_path="images/background/home/focus/parts/move1.png"
+			color_format="i8"
+		/>
+		<data
+			name="worker_move2"
+			src_path="images/background/home/focus/parts/move2.png"
+			color_format="i8"
+		/>
+		<data
+			name="worker_move3"
+			src_path="images/background/home/focus/parts/move3.png"
+			color_format="i8"
+		/>
+		<data
+			name="worker_move4"
+			src_path="images/background/home/focus/parts/move4.png"
+			color_format="i8"
+		/>
+		<data
+			name="worker_move5"
+			src_path="images/background/home/focus/parts/move5.png"
+			color_format="i8"
 		/>
 	</images>
 
 	<fonts>
-		<!-- Add <bin> , <tiny_ttf>, <freetype> tags here -->
+		<bin
+			name="latin_font_large_monospaced"
+			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
+			size="18"
+			bpp="4"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="latin_font_small_monospaced"
+			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
+			size="10"
+			bpp="1"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="deskmoo_font_pico8_large"
+			src_path="fonts/Tomorrow_Night_Uniform.ttf"
+			size="14"
+			bpp="2"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="deskmoo_font_small"
+			src_path="fonts/Tomorrow_Night_Uniform.ttf"
+			size="8"
+			bpp="1"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="deskmoo_font_medium"
+			src_path="fonts/Tomorrow_Night.ttf"
+			size="10"
+			bpp="1"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="deskmoo_font_large"
+			src_path="fonts/Tomorrow_Night.ttf"
+			size="20"
+			bpp="1"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
 	</fonts>
-
 	<styles>
 		<!-- Add <style> tags here -->
 	</styles>

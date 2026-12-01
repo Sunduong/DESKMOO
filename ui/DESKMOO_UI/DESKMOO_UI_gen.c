@@ -57,13 +57,44 @@ static uint32_t DESKMOO_UI_target = DESKMOO_UI_COMPILE_TARGET;
  * Fonts
  *----------------*/
 
-
+lv_font_t * latin_font_large_monospaced;
+extern lv_font_t latin_font_large_monospaced_data;
+lv_font_t * latin_font_small_monospaced;
+extern lv_font_t latin_font_small_monospaced_data;
+lv_font_t * deskmoo_font_pico8_large;
+extern lv_font_t deskmoo_font_pico8_large_data;
+lv_font_t * deskmoo_font_small;
+extern lv_font_t deskmoo_font_small_data;
+lv_font_t * deskmoo_font_medium;
+extern lv_font_t deskmoo_font_medium_data;
+lv_font_t * deskmoo_font_large;
+extern lv_font_t deskmoo_font_large_data;
 
 /*----------------
  * Images
  *----------------*/
 
 /* Targets: any */
+const void * home_background = NULL;
+extern const void * home_background_data;
+const void * frame_00 = NULL;
+extern const void * frame_00_data;
+const void * frame_01 = NULL;
+extern const void * frame_01_data;
+const void * frame_02 = NULL;
+extern const void * frame_02_data;
+const void * frame_03 = NULL;
+extern const void * frame_03_data;
+const void * frame_04 = NULL;
+extern const void * frame_04_data;
+const void * frame_05 = NULL;
+extern const void * frame_05_data;
+const void * frame_06 = NULL;
+extern const void * frame_06_data;
+const void * frame_07 = NULL;
+extern const void * frame_07_data;
+const void * top_nav = NULL;
+extern const void * top_nav_data;
 const void * nav_default = NULL;
 extern const void * nav_default_data;
 const void * home_focused = NULL;
@@ -84,6 +115,36 @@ const void * settings_selected = NULL;
 extern const void * settings_selected_data;
 const void * settings_focused_selected = NULL;
 extern const void * settings_focused_selected_data;
+const void * home_parent = NULL;
+extern const void * home_parent_data;
+const void * focus = NULL;
+extern const void * focus_data;
+const void * focus_highlight = NULL;
+extern const void * focus_highlight_data;
+const void * break_time = NULL;
+extern const void * break_time_data;
+const void * break_time_highlight = NULL;
+extern const void * break_time_highlight_data;
+const void * streak = NULL;
+extern const void * streak_data;
+const void * streak_highlight = NULL;
+extern const void * streak_highlight_data;
+const void * home_exit = NULL;
+extern const void * home_exit_data;
+const void * home_exit_highlight = NULL;
+extern const void * home_exit_highlight_data;
+const void * worker_base = NULL;
+extern const void * worker_base_data;
+const void * worker_move1 = NULL;
+extern const void * worker_move1_data;
+const void * worker_move2 = NULL;
+extern const void * worker_move2_data;
+const void * worker_move3 = NULL;
+extern const void * worker_move3_data;
+const void * worker_move4 = NULL;
+extern const void * worker_move4_data;
+const void * worker_move5 = NULL;
+extern const void * worker_move5_data;
 
 /*----------------
  * Global styles
@@ -119,8 +180,48 @@ void DESKMOO_UI_init_gen(const char * asset_path)
      * Fonts
      *----------------*/
 
+    /* Targets: any */
 
+    #if DESKMOO_UI_CHECK_COMPILE_TARGET(DESKMOO_UI_TARGET_ALL)
+    if (DESKMOO_UI_check_target(DESKMOO_UI_TARGET_ALL)) {
+        if (!latin_font_large_monospaced) {
+            /* latin_font_large_monospaced */
+            /* get font 'latin_font_large_monospaced' from a C array */
+            latin_font_large_monospaced = &latin_font_large_monospaced_data;
 
+        }
+        if (!latin_font_small_monospaced) {
+            /* latin_font_small_monospaced */
+            /* get font 'latin_font_small_monospaced' from a C array */
+            latin_font_small_monospaced = &latin_font_small_monospaced_data;
+
+        }
+        if (!deskmoo_font_pico8_large) {
+            /* deskmoo_font_pico8_large */
+            /* get font 'deskmoo_font_pico8_large' from a C array */
+            deskmoo_font_pico8_large = &deskmoo_font_pico8_large_data;
+
+        }
+        if (!deskmoo_font_small) {
+            /* deskmoo_font_small */
+            /* get font 'deskmoo_font_small' from a C array */
+            deskmoo_font_small = &deskmoo_font_small_data;
+
+        }
+        if (!deskmoo_font_medium) {
+            /* deskmoo_font_medium */
+            /* get font 'deskmoo_font_medium' from a C array */
+            deskmoo_font_medium = &deskmoo_font_medium_data;
+
+        }
+        if (!deskmoo_font_large) {
+            /* deskmoo_font_large */
+            /* get font 'deskmoo_font_large' from a C array */
+            deskmoo_font_large = &deskmoo_font_large_data;
+
+        }
+    }
+    #endif
 
     /*----------------
      * Images
@@ -129,6 +230,46 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     /* Targets: any */
     #if DESKMOO_UI_CHECK_COMPILE_TARGET(DESKMOO_UI_TARGET_ALL)
     if (DESKMOO_UI_check_target(DESKMOO_UI_TARGET_ALL)) {
+        /* home_background */
+        if (!home_background) {
+            home_background = &home_background_data;
+        }
+        /* frame_00 */
+        if (!frame_00) {
+            frame_00 = &frame_00_data;
+        }
+        /* frame_01 */
+        if (!frame_01) {
+            frame_01 = &frame_01_data;
+        }
+        /* frame_02 */
+        if (!frame_02) {
+            frame_02 = &frame_02_data;
+        }
+        /* frame_03 */
+        if (!frame_03) {
+            frame_03 = &frame_03_data;
+        }
+        /* frame_04 */
+        if (!frame_04) {
+            frame_04 = &frame_04_data;
+        }
+        /* frame_05 */
+        if (!frame_05) {
+            frame_05 = &frame_05_data;
+        }
+        /* frame_06 */
+        if (!frame_06) {
+            frame_06 = &frame_06_data;
+        }
+        /* frame_07 */
+        if (!frame_07) {
+            frame_07 = &frame_07_data;
+        }
+        /* top_nav */
+        if (!top_nav) {
+            top_nav = &top_nav_data;
+        }
         /* nav_default */
         if (!nav_default) {
             nav_default = &nav_default_data;
@@ -169,6 +310,66 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!settings_focused_selected) {
             settings_focused_selected = &settings_focused_selected_data;
         }
+        /* home_parent */
+        if (!home_parent) {
+            home_parent = &home_parent_data;
+        }
+        /* focus */
+        if (!focus) {
+            focus = &focus_data;
+        }
+        /* focus_highlight */
+        if (!focus_highlight) {
+            focus_highlight = &focus_highlight_data;
+        }
+        /* break_time */
+        if (!break_time) {
+            break_time = &break_time_data;
+        }
+        /* break_time_highlight */
+        if (!break_time_highlight) {
+            break_time_highlight = &break_time_highlight_data;
+        }
+        /* streak */
+        if (!streak) {
+            streak = &streak_data;
+        }
+        /* streak_highlight */
+        if (!streak_highlight) {
+            streak_highlight = &streak_highlight_data;
+        }
+        /* home_exit */
+        if (!home_exit) {
+            home_exit = &home_exit_data;
+        }
+        /* home_exit_highlight */
+        if (!home_exit_highlight) {
+            home_exit_highlight = &home_exit_highlight_data;
+        }
+        /* worker_base */
+        if (!worker_base) {
+            worker_base = &worker_base_data;
+        }
+        /* worker_move1 */
+        if (!worker_move1) {
+            worker_move1 = &worker_move1_data;
+        }
+        /* worker_move2 */
+        if (!worker_move2) {
+            worker_move2 = &worker_move2_data;
+        }
+        /* worker_move3 */
+        if (!worker_move3) {
+            worker_move3 = &worker_move3_data;
+        }
+        /* worker_move4 */
+        if (!worker_move4) {
+            worker_move4 = &worker_move4_data;
+        }
+        /* worker_move5 */
+        if (!worker_move5) {
+            worker_move5 = &worker_move5_data;
+        }
     }
     #endif
 
@@ -191,8 +392,22 @@ void DESKMOO_UI_init_gen(const char * asset_path)
 #if defined(LV_USE_XML) && LV_USE_XML
     /* Register widgets */
 
+    /* Check all fonts / default if needed. This prevents fonts that are used in one target but
+       defined in another from causing assertion failures during rendering of the Preview. */
+    check_font(&latin_font_large_monospaced, "latin_font_large_monospaced");
+    check_font(&latin_font_small_monospaced, "latin_font_small_monospaced");
+    check_font(&deskmoo_font_pico8_large, "deskmoo_font_pico8_large");
+    check_font(&deskmoo_font_small, "deskmoo_font_small");
+    check_font(&deskmoo_font_medium, "deskmoo_font_medium");
+    check_font(&deskmoo_font_large, "deskmoo_font_large");
 
     /* Register fonts */
+    lv_xml_register_font(NULL, "latin_font_large_monospaced", latin_font_large_monospaced);
+    lv_xml_register_font(NULL, "latin_font_small_monospaced", latin_font_small_monospaced);
+    lv_xml_register_font(NULL, "deskmoo_font_pico8_large", deskmoo_font_pico8_large);
+    lv_xml_register_font(NULL, "deskmoo_font_small", deskmoo_font_small);
+    lv_xml_register_font(NULL, "deskmoo_font_medium", deskmoo_font_medium);
+    lv_xml_register_font(NULL, "deskmoo_font_large", deskmoo_font_large);
 
     /* Register subjects */
 
@@ -205,6 +420,16 @@ void DESKMOO_UI_init_gen(const char * asset_path)
      * While running in the editor skip this step to update the preview when the XML changes */
 #if defined(LV_USE_XML) && LV_USE_XML && !defined(LV_EDITOR_PREVIEW)
     /* Register images */
+    lv_xml_register_image(NULL, "home_background", home_background);
+    lv_xml_register_image(NULL, "frame_00", frame_00);
+    lv_xml_register_image(NULL, "frame_01", frame_01);
+    lv_xml_register_image(NULL, "frame_02", frame_02);
+    lv_xml_register_image(NULL, "frame_03", frame_03);
+    lv_xml_register_image(NULL, "frame_04", frame_04);
+    lv_xml_register_image(NULL, "frame_05", frame_05);
+    lv_xml_register_image(NULL, "frame_06", frame_06);
+    lv_xml_register_image(NULL, "frame_07", frame_07);
+    lv_xml_register_image(NULL, "top_nav", top_nav);
     lv_xml_register_image(NULL, "nav_default", nav_default);
     lv_xml_register_image(NULL, "home_focused", home_focused);
     lv_xml_register_image(NULL, "home_selected", home_selected);
@@ -215,6 +440,21 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "settings_focused", settings_focused);
     lv_xml_register_image(NULL, "settings_selected", settings_selected);
     lv_xml_register_image(NULL, "settings_focused_selected", settings_focused_selected);
+    lv_xml_register_image(NULL, "home_parent", home_parent);
+    lv_xml_register_image(NULL, "focus", focus);
+    lv_xml_register_image(NULL, "focus_highlight", focus_highlight);
+    lv_xml_register_image(NULL, "break_time", break_time);
+    lv_xml_register_image(NULL, "break_time_highlight", break_time_highlight);
+    lv_xml_register_image(NULL, "streak", streak);
+    lv_xml_register_image(NULL, "streak_highlight", streak_highlight);
+    lv_xml_register_image(NULL, "home_exit", home_exit);
+    lv_xml_register_image(NULL, "home_exit_highlight", home_exit_highlight);
+    lv_xml_register_image(NULL, "worker_base", worker_base);
+    lv_xml_register_image(NULL, "worker_move1", worker_move1);
+    lv_xml_register_image(NULL, "worker_move2", worker_move2);
+    lv_xml_register_image(NULL, "worker_move3", worker_move3);
+    lv_xml_register_image(NULL, "worker_move4", worker_move4);
+    lv_xml_register_image(NULL, "worker_move5", worker_move5);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

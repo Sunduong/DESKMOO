@@ -1,0 +1,10 @@
+<component>
+    <view extends="lv_image" src="worker_base" width="352" height="210">
+        <lv_image
+            name="worker_motion"
+            src="worker_move1"
+            x="120"
+            y="66"
+        />
+    </view>
+</component>

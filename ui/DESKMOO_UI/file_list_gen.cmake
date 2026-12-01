@@ -1,10 +1,33 @@
 list(
   APPEND
   LV_EDITOR_PROJECT_SOURCES
+  ${CMAKE_CURRENT_LIST_DIR}/components/home_worker_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/DESKMOO_UI_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/DESKMOO_UI.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/deskmoo_font_large_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/deskmoo_font_medium_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/deskmoo_font_pico8_large_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/deskmoo_font_small_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_large_monospaced_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_small_monospaced_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/break_time_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/break_time_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/focus_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/focus_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_00_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_01_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_02_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_03_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_04_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_05_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_06_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/frame_07_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/home_background_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/home_exit_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/home_exit_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/home_focused_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/home_focused_selected_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/home_parent_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/home_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/nav_default_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_data.c
@@ -13,4 +36,13 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_focused_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_focused_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_selected_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/streak_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/streak_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/top_nav_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_base_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_move1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_move2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_move3_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_move4_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/worker_move5_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_gen.c)
