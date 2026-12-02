@@ -83,8 +83,9 @@ static void on_short_click(lv_event_t *event)
     }
     if (active_scope == NAV_BAR) select_tab(item->object);
     if (item->destination != active_scope) {
-        lv_obj_set_hidden(panel_home, item->destination != NAV_HOME_POPUP);
-        lv_obj_set_hidden(panel_focus, item->destination != NAV_HOME_FOCUS_POPUP);
+        bool show_focus_panel = item->destination == NAV_HOME_FOCUS_POPUP;
+        lv_obj_set_hidden(panel_home, show_focus_panel);
+        lv_obj_set_hidden(panel_focus, !show_focus_panel);
         enter_scope(item->destination);
     }
 }
