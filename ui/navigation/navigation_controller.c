@@ -6,6 +6,7 @@
 typedef enum {
     NAV_BAR,
     NAV_HOME_POPUP,
+    NAV_HOME_FOCUS_POPUP,
 } nav_scope_t;
 
 typedef struct {
@@ -18,16 +19,22 @@ typedef struct {
 /* Within a scope, table order is rotary order. The first item receives focus
  * on entry. A destination equal to the current scope keeps focus in place. */
 static nav_item_t items[] = {
-    {"btn_home",     NAV_BAR,        NAV_HOME_POPUP, NULL},
-    {"btn_stats",    NAV_BAR,        NAV_BAR,        NULL},
-    {"btn_settings", NAV_BAR,        NAV_BAR,        NULL},
-    {"btn_focus",    NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
-    {"btn_break",    NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
-    {"btn_streak",   NAV_HOME_POPUP, NAV_HOME_POPUP, NULL},
-    {"btn_exit",     NAV_HOME_POPUP, NAV_BAR,        NULL},
+    {"btn_home",            NAV_BAR,                    NAV_HOME_POPUP,                         NULL},
+    {"btn_stats",           NAV_BAR,                    NAV_BAR,                                NULL},
+    {"btn_settings",        NAV_BAR,                    NAV_BAR,                                NULL},
+    {"btn_focus",           NAV_HOME_POPUP,             NAV_HOME_FOCUS_POPUP,                   NULL},
+    {"btn_break",           NAV_HOME_POPUP,             NAV_HOME_POPUP,                         NULL},
+    {"btn_streak",          NAV_HOME_POPUP,             NAV_HOME_POPUP,                         NULL},
+    {"btn_exit",            NAV_HOME_POPUP,             NAV_BAR,                                NULL},
+    {"btn_focus_play",      NAV_HOME_FOCUS_POPUP,       NAV_HOME_FOCUS_POPUP,                   NULL},
+    {"btn_focus_pause",     NAV_HOME_FOCUS_POPUP,       NAV_HOME_FOCUS_POPUP,                   NULL},
+    {"btn_focus_reset",     NAV_HOME_FOCUS_POPUP,       NAV_HOME_FOCUS_POPUP,                   NULL},
+    {"btn_focus_exit",      NAV_HOME_FOCUS_POPUP,       NAV_HOME_POPUP,                         NULL},
 };
 
 static lv_obj_t *owner_screen;
+static lv_obj_t *panel_home;
+static lv_obj_t *panel_focus;
 static lv_group_t *group; 
 static lv_indev_t *encoder;
 static nav_scope_t active_scope;
@@ -66,7 +73,11 @@ static void on_short_click(lv_event_t *event)
     const nav_item_t *item = lv_event_get_user_data(event);
     if (item->scope != active_scope) return;
     if (active_scope == NAV_BAR) select_tab(item->object);
-    if (item->destination != active_scope) enter_scope(item->destination);
+    if (item->destination != active_scope) {
+        lv_obj_set_hidden(panel_home, item->destination != NAV_HOME_POPUP);
+        lv_obj_set_hidden(panel_focus, item->destination != NAV_HOME_FOCUS_POPUP);
+        enter_scope(item->destination);
+    }
 }
 
 static void on_screen_delete(lv_event_t *event)
@@ -77,6 +88,8 @@ static void on_screen_delete(lv_event_t *event)
     encoder = NULL;
     group = NULL;
     owner_screen = NULL;
+    panel_home = NULL;
+    panel_focus = NULL;
     for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
         items[i].object = NULL;
     }
@@ -87,6 +100,13 @@ esp_err_t navigation_controller_init(lv_obj_t *screen)
     if (!screen) return ESP_ERR_INVALID_ARG;
     if (screen == owner_screen) return ESP_OK;
     if (owner_screen) return ESP_ERR_INVALID_STATE;
+
+    panel_home = lv_obj_find_by_name(screen, "panel_home");
+    panel_focus = lv_obj_find_by_name(screen, "panel_focus");
+    if (!panel_home || !panel_focus) {
+        ESP_LOGE("NAV", "Missing navigation panel: %s", !panel_home ? "panel_home" : "panel_focus");
+        return ESP_ERR_NOT_FOUND;
+    }
 
     for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
         items[i].object = lv_obj_find_by_name(screen, items[i].name);
@@ -108,7 +128,7 @@ esp_err_t navigation_controller_init(lv_obj_t *screen)
     lv_indev_set_type(encoder, LV_INDEV_TYPE_ENCODER);
     lv_indev_set_group(encoder, group);
     lv_indev_set_read_cb(encoder, read_encoder);
-    lv_timer_set_period(lv_indev_get_read_timer(encoder), 10);
+    lv_timer_set_period(lv_indev_get_read_timer(encoder), 30);
 
     owner_screen = screen;
     lv_obj_add_event_cb(screen, on_screen_delete, LV_EVENT_DELETE, NULL);

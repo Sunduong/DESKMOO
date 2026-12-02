@@ -267,6 +267,43 @@
 			src_path="images/background/home/plant/plant_frame5.png"
 			color_format="i8"
 		/>
+
+		<!-- HOME FOCUS Panel -->
+		<data
+			name="focus_parent"
+			src_path="images/popup/home/focus_parent.png"
+			color_format="i8"
+		/>
+		<data
+			name="play"
+			src_path="images/popup/home/play.png"
+			color_format="i4"
+		/>
+		<data
+			name="play_highlight"
+			src_path="images/popup/home/play_highlight.png"
+			color_format="i4"
+		/>
+		<data
+			name="pause"
+			src_path="images/popup/home/pause.png"
+			color_format="i4"
+		/>
+		<data
+			name="pause_highlight"
+			src_path="images/popup/home/pause_highlight.png"
+			color_format="i4"
+		/>
+		<data
+			name="reset"
+			src_path="images/popup/home/reset.png"
+			color_format="i4"
+		/>
+		<data
+			name="reset_highlight"
+			src_path="images/popup/home/reset_highlight.png"
+			color_format="i4"
+		/>
 	</images>
 
 	<fonts>
@@ -274,6 +311,14 @@
 			name="latin_font_large_monospaced"
 			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
 			size="18"
+			bpp="4"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="latin_font_super_large_monospaced"
+			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
+			size="20"
 			bpp="4"
 			as_file="false"
 			range="0x20-0x7E"
@@ -306,14 +351,6 @@
 			name="deskmoo_font_medium"
 			src_path="fonts/Tomorrow_Night.ttf"
 			size="10"
-			bpp="1"
-			as_file="false"
-			range="0x20-0x7E"
-		/>
-		<bin
-			name="deskmoo_font_large"
-			src_path="fonts/Tomorrow_Night.ttf"
-			size="20"
 			bpp="1"
 			as_file="false"
 			range="0x20-0x7E"

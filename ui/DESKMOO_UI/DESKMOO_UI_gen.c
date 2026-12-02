@@ -59,6 +59,8 @@ static uint32_t DESKMOO_UI_target = DESKMOO_UI_COMPILE_TARGET;
 
 lv_font_t * latin_font_large_monospaced;
 extern lv_font_t latin_font_large_monospaced_data;
+lv_font_t * latin_font_super_large_monospaced;
+extern lv_font_t latin_font_super_large_monospaced_data;
 lv_font_t * latin_font_small_monospaced;
 extern lv_font_t latin_font_small_monospaced_data;
 lv_font_t * deskmoo_font_pico8_large;
@@ -67,8 +69,6 @@ lv_font_t * deskmoo_font_small;
 extern lv_font_t deskmoo_font_small_data;
 lv_font_t * deskmoo_font_medium;
 extern lv_font_t deskmoo_font_medium_data;
-lv_font_t * deskmoo_font_large;
-extern lv_font_t deskmoo_font_large_data;
 
 /*----------------
  * Images
@@ -167,6 +167,20 @@ const void * plant_frame4 = NULL;
 extern const void * plant_frame4_data;
 const void * plant_frame5 = NULL;
 extern const void * plant_frame5_data;
+const void * focus_parent = NULL;
+extern const void * focus_parent_data;
+const void * play = NULL;
+extern const void * play_data;
+const void * play_highlight = NULL;
+extern const void * play_highlight_data;
+const void * pause = NULL;
+extern const void * pause_data;
+const void * pause_highlight = NULL;
+extern const void * pause_highlight_data;
+const void * reset = NULL;
+extern const void * reset_data;
+const void * reset_highlight = NULL;
+extern const void * reset_highlight_data;
 
 /*----------------
  * Global styles
@@ -212,6 +226,12 @@ void DESKMOO_UI_init_gen(const char * asset_path)
             latin_font_large_monospaced = &latin_font_large_monospaced_data;
 
         }
+        if (!latin_font_super_large_monospaced) {
+            /* latin_font_super_large_monospaced */
+            /* get font 'latin_font_super_large_monospaced' from a C array */
+            latin_font_super_large_monospaced = &latin_font_super_large_monospaced_data;
+
+        }
         if (!latin_font_small_monospaced) {
             /* latin_font_small_monospaced */
             /* get font 'latin_font_small_monospaced' from a C array */
@@ -234,12 +254,6 @@ void DESKMOO_UI_init_gen(const char * asset_path)
             /* deskmoo_font_medium */
             /* get font 'deskmoo_font_medium' from a C array */
             deskmoo_font_medium = &deskmoo_font_medium_data;
-
-        }
-        if (!deskmoo_font_large) {
-            /* deskmoo_font_large */
-            /* get font 'deskmoo_font_large' from a C array */
-            deskmoo_font_large = &deskmoo_font_large_data;
 
         }
     }
@@ -436,6 +450,34 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!plant_frame5) {
             plant_frame5 = &plant_frame5_data;
         }
+        /* focus_parent */
+        if (!focus_parent) {
+            focus_parent = &focus_parent_data;
+        }
+        /* play */
+        if (!play) {
+            play = &play_data;
+        }
+        /* play_highlight */
+        if (!play_highlight) {
+            play_highlight = &play_highlight_data;
+        }
+        /* pause */
+        if (!pause) {
+            pause = &pause_data;
+        }
+        /* pause_highlight */
+        if (!pause_highlight) {
+            pause_highlight = &pause_highlight_data;
+        }
+        /* reset */
+        if (!reset) {
+            reset = &reset_data;
+        }
+        /* reset_highlight */
+        if (!reset_highlight) {
+            reset_highlight = &reset_highlight_data;
+        }
     }
     #endif
 
@@ -461,19 +503,19 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     /* Check all fonts / default if needed. This prevents fonts that are used in one target but
        defined in another from causing assertion failures during rendering of the Preview. */
     check_font(&latin_font_large_monospaced, "latin_font_large_monospaced");
+    check_font(&latin_font_super_large_monospaced, "latin_font_super_large_monospaced");
     check_font(&latin_font_small_monospaced, "latin_font_small_monospaced");
     check_font(&deskmoo_font_pico8_large, "deskmoo_font_pico8_large");
     check_font(&deskmoo_font_small, "deskmoo_font_small");
     check_font(&deskmoo_font_medium, "deskmoo_font_medium");
-    check_font(&deskmoo_font_large, "deskmoo_font_large");
 
     /* Register fonts */
     lv_xml_register_font(NULL, "latin_font_large_monospaced", latin_font_large_monospaced);
+    lv_xml_register_font(NULL, "latin_font_super_large_monospaced", latin_font_super_large_monospaced);
     lv_xml_register_font(NULL, "latin_font_small_monospaced", latin_font_small_monospaced);
     lv_xml_register_font(NULL, "deskmoo_font_pico8_large", deskmoo_font_pico8_large);
     lv_xml_register_font(NULL, "deskmoo_font_small", deskmoo_font_small);
     lv_xml_register_font(NULL, "deskmoo_font_medium", deskmoo_font_medium);
-    lv_xml_register_font(NULL, "deskmoo_font_large", deskmoo_font_large);
 
     /* Register subjects */
 
@@ -532,6 +574,13 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "plant_frame3", plant_frame3);
     lv_xml_register_image(NULL, "plant_frame4", plant_frame4);
     lv_xml_register_image(NULL, "plant_frame5", plant_frame5);
+    lv_xml_register_image(NULL, "focus_parent", focus_parent);
+    lv_xml_register_image(NULL, "play", play);
+    lv_xml_register_image(NULL, "play_highlight", play_highlight);
+    lv_xml_register_image(NULL, "pause", pause);
+    lv_xml_register_image(NULL, "pause_highlight", pause_highlight);
+    lv_xml_register_image(NULL, "reset", reset);
+    lv_xml_register_image(NULL, "reset_highlight", reset_highlight);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

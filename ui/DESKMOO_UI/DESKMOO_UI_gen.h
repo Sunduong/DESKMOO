@@ -91,11 +91,11 @@ static inline int32_t DESKMOO_UI_style_transition_bezier_path_helper(const lv_an
 
 /* Targets: any */
 extern lv_font_t * latin_font_large_monospaced;
+extern lv_font_t * latin_font_super_large_monospaced;
 extern lv_font_t * latin_font_small_monospaced;
 extern lv_font_t * deskmoo_font_pico8_large;
 extern lv_font_t * deskmoo_font_small;
 extern lv_font_t * deskmoo_font_medium;
-extern lv_font_t * deskmoo_font_large;
 
 
 /*----------------
@@ -149,6 +149,13 @@ extern const void * plant_frame2;
 extern const void * plant_frame3;
 extern const void * plant_frame4;
 extern const void * plant_frame5;
+extern const void * focus_parent;
+extern const void * play;
+extern const void * play_highlight;
+extern const void * pause;
+extern const void * pause_highlight;
+extern const void * reset;
+extern const void * reset_highlight;
 
 /*----------------
  * Subjects

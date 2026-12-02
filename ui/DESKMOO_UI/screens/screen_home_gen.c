@@ -108,15 +108,34 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_bg_image_src(btn_settings, settings_selected, LV_STATE_CHECKED);
         lv_obj_set_style_bg_image_src(btn_settings, settings_focused_selected, LV_STATE_CHECKED | LV_STATE_FOCUSED);
 
-        lv_obj_t * lv_image_2 = lv_image_create(lv_obj_0);
-        lv_image_set_src(lv_image_2, home_parent);
-        lv_obj_set_x(lv_image_2, 255);
-        lv_obj_set_y(lv_image_2, 25);
+        lv_obj_t * panel_home = lv_image_create(lv_obj_0);
+        lv_obj_set_name(panel_home, "panel_home");
+        lv_image_set_src(panel_home, home_parent);
+        lv_obj_set_x(panel_home, 255);
+        lv_obj_set_y(panel_home, 25);
+        lv_obj_set_width(panel_home, 214);
+        lv_obj_set_height(panel_home, 193);
+        lv_obj_set_hidden(panel_home, false);
+        lv_obj_t * lv_label_0 = lv_label_create(panel_home);
+        lv_label_set_text(lv_label_0, "TODAY");
+        lv_obj_set_x(lv_label_0, 45);
+        lv_obj_set_y(lv_label_0, 15);
+        lv_obj_set_style_text_font(lv_label_0, deskmoo_font_medium, 0);
+        lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0x5b5692), 0);
+        lv_obj_set_style_text_letter_space(lv_label_0, 2, 0);
 
-        lv_obj_t * btn_focus = lv_button_create(lv_obj_0);
+        lv_obj_t * lv_label_1 = lv_label_create(panel_home);
+        lv_label_set_text(lv_label_1, "TODAY");
+        lv_obj_set_x(lv_label_1, 45);
+        lv_obj_set_y(lv_label_1, 13);
+        lv_obj_set_style_text_font(lv_label_1, deskmoo_font_medium, 0);
+        lv_obj_set_style_text_color(lv_label_1, lv_color_hex(0xA5B4D8), 0);
+        lv_obj_set_style_text_letter_space(lv_label_1, 2, 0);
+
+        lv_obj_t * btn_focus = lv_button_create(panel_home);
         lv_obj_set_name(btn_focus, "btn_focus");
-        lv_obj_set_x(btn_focus, 267);
-        lv_obj_set_y(btn_focus, 56);
+        lv_obj_set_x(btn_focus, 12);
+        lv_obj_set_y(btn_focus, 31);
         lv_obj_set_width(btn_focus, 193);
         lv_obj_set_height(btn_focus, 49);
         lv_obj_set_style_bg_opa(btn_focus, 0, 0);
@@ -129,11 +148,11 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_bg_image_src(btn_focus, focus_highlight, LV_STATE_FOCUSED);
         lv_obj_set_style_text_color(btn_focus, lv_color_hex(0xA5B4D8), 0);
         lv_obj_set_style_text_color(btn_focus, lv_color_hex(0x42E8FF), LV_STATE_FOCUSED);
-        lv_obj_t * lv_label_0 = lv_label_create(btn_focus);
-        lv_label_set_text(lv_label_0, "FOCUS TIME");
-        lv_obj_set_x(lv_label_0, 50);
-        lv_obj_set_y(lv_label_0, 10);
-        lv_obj_set_style_text_font(lv_label_0, deskmoo_font_small, 0);
+        lv_obj_t * lv_label_2 = lv_label_create(btn_focus);
+        lv_label_set_text(lv_label_2, "FOCUS");
+        lv_obj_set_x(lv_label_2, 50);
+        lv_obj_set_y(lv_label_2, 10);
+        lv_obj_set_style_text_font(lv_label_2, deskmoo_font_small, 0);
 
         lv_obj_t * focus_value = lv_label_create(btn_focus);
         lv_obj_set_name(focus_value, "focus_value");
@@ -142,10 +161,10 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_y(focus_value, 20);
         lv_obj_set_style_text_font(focus_value, latin_font_large_monospaced, 0);
 
-        lv_obj_t * btn_break = lv_button_create(lv_obj_0);
+        lv_obj_t * btn_break = lv_button_create(panel_home);
         lv_obj_set_name(btn_break, "btn_break");
-        lv_obj_set_x(btn_break, 267);
-        lv_obj_set_y(btn_break, 108);
+        lv_obj_set_x(btn_break, 12);
+        lv_obj_set_y(btn_break, 83);
         lv_obj_set_width(btn_break, 193);
         lv_obj_set_height(btn_break, 49);
         lv_obj_set_style_bg_opa(btn_break, 0, 0);
@@ -158,22 +177,22 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_bg_image_src(btn_break, break_time_highlight, LV_STATE_FOCUSED);
         lv_obj_set_style_text_color(btn_break, lv_color_hex(0xA5B4D8), 0);
         lv_obj_set_style_text_color(btn_break, lv_color_hex(0x42E8FF), LV_STATE_FOCUSED);
-        lv_obj_t * lv_label_1 = lv_label_create(btn_break);
-        lv_label_set_text(lv_label_1, "STRETCH BREAK");
-        lv_obj_set_x(lv_label_1, 50);
-        lv_obj_set_y(lv_label_1, 10);
-        lv_obj_set_style_text_font(lv_label_1, deskmoo_font_small, 0);
+        lv_obj_t * lv_label_3 = lv_label_create(btn_break);
+        lv_label_set_text(lv_label_3, "AWAY");
+        lv_obj_set_x(lv_label_3, 50);
+        lv_obj_set_y(lv_label_3, 10);
+        lv_obj_set_style_text_font(lv_label_3, deskmoo_font_small, 0);
 
-        lv_obj_t * lv_label_2 = lv_label_create(btn_break);
-        lv_label_set_text(lv_label_2, "IN 5 MIN");
-        lv_obj_set_x(lv_label_2, 50);
-        lv_obj_set_y(lv_label_2, 23);
-        lv_obj_set_style_text_font(lv_label_2, deskmoo_font_pico8_large, 0);
+        lv_obj_t * lv_label_4 = lv_label_create(btn_break);
+        lv_label_set_text(lv_label_4, "60 MIN");
+        lv_obj_set_x(lv_label_4, 50);
+        lv_obj_set_y(lv_label_4, 23);
+        lv_obj_set_style_text_font(lv_label_4, deskmoo_font_pico8_large, 0);
 
-        lv_obj_t * btn_streak = lv_button_create(lv_obj_0);
+        lv_obj_t * btn_streak = lv_button_create(panel_home);
         lv_obj_set_name(btn_streak, "btn_streak");
-        lv_obj_set_x(btn_streak, 267);
-        lv_obj_set_y(btn_streak, 160);
+        lv_obj_set_x(btn_streak, 12);
+        lv_obj_set_y(btn_streak, 135);
         lv_obj_set_width(btn_streak, 193);
         lv_obj_set_height(btn_streak, 49);
         lv_obj_set_style_bg_opa(btn_streak, 0, 0);
@@ -186,22 +205,22 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_bg_image_src(btn_streak, streak_highlight, LV_STATE_FOCUSED);
         lv_obj_set_style_text_color(btn_streak, lv_color_hex(0xA5B4D8), 0);
         lv_obj_set_style_text_color(btn_streak, lv_color_hex(0x42E8FF), LV_STATE_FOCUSED);
-        lv_obj_t * lv_label_3 = lv_label_create(btn_streak);
-        lv_label_set_text(lv_label_3, "STREAK");
-        lv_obj_set_x(lv_label_3, 50);
-        lv_obj_set_y(lv_label_3, 10);
-        lv_obj_set_style_text_font(lv_label_3, deskmoo_font_small, 0);
+        lv_obj_t * lv_label_5 = lv_label_create(btn_streak);
+        lv_label_set_text(lv_label_5, "STREAK");
+        lv_obj_set_x(lv_label_5, 50);
+        lv_obj_set_y(lv_label_5, 10);
+        lv_obj_set_style_text_font(lv_label_5, deskmoo_font_small, 0);
 
-        lv_obj_t * lv_label_4 = lv_label_create(btn_streak);
-        lv_label_set_text(lv_label_4, "7 DAYS");
-        lv_obj_set_x(lv_label_4, 50);
-        lv_obj_set_y(lv_label_4, 23);
-        lv_obj_set_style_text_font(lv_label_4, deskmoo_font_pico8_large, 0);
+        lv_obj_t * lv_label_6 = lv_label_create(btn_streak);
+        lv_label_set_text(lv_label_6, "7 DAYS");
+        lv_obj_set_x(lv_label_6, 50);
+        lv_obj_set_y(lv_label_6, 23);
+        lv_obj_set_style_text_font(lv_label_6, deskmoo_font_pico8_large, 0);
 
-        lv_obj_t * btn_exit = lv_button_create(lv_obj_0);
+        lv_obj_t * btn_exit = lv_button_create(panel_home);
         lv_obj_set_name(btn_exit, "btn_exit");
-        lv_obj_set_x(btn_exit, 275);
-        lv_obj_set_y(btn_exit, 38);
+        lv_obj_set_x(btn_exit, 20);
+        lv_obj_set_y(btn_exit, 13);
         lv_obj_set_width(btn_exit, 14);
         lv_obj_set_height(btn_exit, 13);
         lv_obj_set_style_bg_opa(btn_exit, 0, 0);
@@ -212,6 +231,106 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_pad_all(btn_exit, 0, 0);
         lv_obj_set_style_bg_image_src(btn_exit, home_exit, 0);
         lv_obj_set_style_bg_image_src(btn_exit, home_exit_highlight, LV_STATE_FOCUSED);
+
+        lv_obj_t * panel_focus = lv_image_create(lv_obj_0);
+        lv_obj_set_name(panel_focus, "panel_focus");
+        lv_image_set_src(panel_focus, focus_parent);
+        lv_obj_set_x(panel_focus, 335);
+        lv_obj_set_y(panel_focus, 25);
+        lv_obj_set_width(panel_focus, 141);
+        lv_obj_set_height(panel_focus, 193);
+        lv_obj_set_hidden(panel_focus, true);
+        lv_obj_t * lv_label_7 = lv_label_create(panel_focus);
+        lv_label_set_text(lv_label_7, "POMODORO");
+        lv_obj_set_x(lv_label_7, 30);
+        lv_obj_set_y(lv_label_7, 17);
+        lv_obj_set_style_text_font(lv_label_7, deskmoo_font_medium, 0);
+        lv_obj_set_style_text_color(lv_label_7, lv_color_hex(0x5b5692), 0);
+        lv_obj_set_style_text_letter_space(lv_label_7, 2, 0);
+
+        lv_obj_t * lv_label_8 = lv_label_create(panel_focus);
+        lv_label_set_text(lv_label_8, "POMODORO");
+        lv_obj_set_x(lv_label_8, 30);
+        lv_obj_set_y(lv_label_8, 15);
+        lv_obj_set_style_text_font(lv_label_8, deskmoo_font_medium, 0);
+        lv_obj_set_style_text_color(lv_label_8, lv_color_hex(0xA5B4D8), 0);
+        lv_obj_set_style_text_letter_space(lv_label_8, 2, 0);
+
+        lv_obj_t * lv_label_9 = lv_label_create(panel_focus);
+        lv_label_set_text(lv_label_9, "25:00");
+        lv_obj_set_x(lv_label_9, 14);
+        lv_obj_set_y(lv_label_9, 62);
+        lv_obj_set_style_text_font(lv_label_9, latin_font_super_large_monospaced, 0);
+        lv_obj_set_style_text_color(lv_label_9, lv_color_hex(0x9f9d87), 0);
+        lv_obj_set_style_text_letter_space(lv_label_9, 2, 0);
+
+        lv_obj_t * lv_label_10 = lv_label_create(panel_focus);
+        lv_label_set_text(lv_label_10, "25:00");
+        lv_obj_set_x(lv_label_10, 13);
+        lv_obj_set_y(lv_label_10, 60);
+        lv_obj_set_style_text_font(lv_label_10, latin_font_super_large_monospaced, 0);
+        lv_obj_set_style_text_color(lv_label_10, lv_color_hex(0xfff100), 0);
+        lv_obj_set_style_text_letter_space(lv_label_10, 2, 0);
+
+        lv_obj_t * btn_focus_play = lv_button_create(panel_focus);
+        lv_obj_set_name(btn_focus_play, "btn_focus_play");
+        lv_obj_set_x(btn_focus_play, 38);
+        lv_obj_set_y(btn_focus_play, 160);
+        lv_obj_set_width(btn_focus_play, 26);
+        lv_obj_set_height(btn_focus_play, 26);
+        lv_obj_set_style_bg_opa(btn_focus_play, 0, 0);
+        lv_obj_set_style_border_width(btn_focus_play, 0, 0);
+        lv_obj_set_style_shadow_width(btn_focus_play, 0, 0);
+        lv_obj_set_style_outline_width(btn_focus_play, 0, 0);
+        lv_obj_set_style_radius(btn_focus_play, 0, 0);
+        lv_obj_set_style_pad_all(btn_focus_play, 0, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_play, play, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_play, play_highlight, LV_STATE_FOCUSED);
+
+        lv_obj_t * btn_focus_pause = lv_button_create(panel_focus);
+        lv_obj_set_name(btn_focus_pause, "btn_focus_pause");
+        lv_obj_set_x(btn_focus_pause, 38);
+        lv_obj_set_y(btn_focus_pause, 160);
+        lv_obj_set_width(btn_focus_pause, 26);
+        lv_obj_set_height(btn_focus_pause, 26);
+        lv_obj_set_style_bg_opa(btn_focus_pause, 0, 0);
+        lv_obj_set_style_border_width(btn_focus_pause, 0, 0);
+        lv_obj_set_style_shadow_width(btn_focus_pause, 0, 0);
+        lv_obj_set_style_outline_width(btn_focus_pause, 0, 0);
+        lv_obj_set_style_radius(btn_focus_pause, 0, 0);
+        lv_obj_set_style_pad_all(btn_focus_pause, 0, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_pause, pause, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_pause, pause_highlight, LV_STATE_FOCUSED);
+
+        lv_obj_t * btn_focus_reset = lv_button_create(panel_focus);
+        lv_obj_set_name(btn_focus_reset, "btn_focus_reset");
+        lv_obj_set_x(btn_focus_reset, 70);
+        lv_obj_set_y(btn_focus_reset, 160);
+        lv_obj_set_width(btn_focus_reset, 26);
+        lv_obj_set_height(btn_focus_reset, 26);
+        lv_obj_set_style_bg_opa(btn_focus_reset, 0, 0);
+        lv_obj_set_style_border_width(btn_focus_reset, 0, 0);
+        lv_obj_set_style_shadow_width(btn_focus_reset, 0, 0);
+        lv_obj_set_style_outline_width(btn_focus_reset, 0, 0);
+        lv_obj_set_style_radius(btn_focus_reset, 0, 0);
+        lv_obj_set_style_pad_all(btn_focus_reset, 0, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_reset, reset, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_reset, reset_highlight, LV_STATE_FOCUSED);
+
+        lv_obj_t * btn_focus_exit = lv_button_create(panel_focus);
+        lv_obj_set_name(btn_focus_exit, "btn_focus_exit");
+        lv_obj_set_x(btn_focus_exit, 10);
+        lv_obj_set_y(btn_focus_exit, 15);
+        lv_obj_set_width(btn_focus_exit, 14);
+        lv_obj_set_height(btn_focus_exit, 13);
+        lv_obj_set_style_bg_opa(btn_focus_exit, 0, 0);
+        lv_obj_set_style_border_width(btn_focus_exit, 0, 0);
+        lv_obj_set_style_shadow_width(btn_focus_exit, 0, 0);
+        lv_obj_set_style_outline_width(btn_focus_exit, 0, 0);
+        lv_obj_set_style_radius(btn_focus_exit, 0, 0);
+        lv_obj_set_style_pad_all(btn_focus_exit, 0, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_exit, home_exit, 0);
+        lv_obj_set_style_bg_image_src(btn_focus_exit, home_exit_highlight, LV_STATE_FOCUSED);
 
         lv_obj_t * coffee_motion = lv_image_create(lv_obj_0);
         lv_obj_set_name(coffee_motion, "coffee_motion");
@@ -225,29 +344,13 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_x(plant_motion, 421);
         lv_obj_set_y(plant_motion, 169);
 
-        lv_obj_t * lv_label_5 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_5, "10:30");
-        lv_obj_set_x(lv_label_5, 213);
-        lv_obj_set_y(lv_label_5, 5);
-        lv_obj_set_style_text_font(lv_label_5, latin_font_small_monospaced, 0);
-        lv_obj_set_style_text_color(lv_label_5, lv_color_hex(0xffffff), 0);
-        lv_obj_set_style_text_letter_space(lv_label_5, 0, 0);
-
-        lv_obj_t * lv_label_6 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_6, "TODAY");
-        lv_obj_set_x(lv_label_6, 300);
-        lv_obj_set_y(lv_label_6, 40);
-        lv_obj_set_style_text_font(lv_label_6, deskmoo_font_medium, 0);
-        lv_obj_set_style_text_color(lv_label_6, lv_color_hex(0x5b5692), 0);
-        lv_obj_set_style_text_letter_space(lv_label_6, 2, 0);
-
-        lv_obj_t * lv_label_7 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_7, "TODAY");
-        lv_obj_set_x(lv_label_7, 300);
-        lv_obj_set_y(lv_label_7, 38);
-        lv_obj_set_style_text_font(lv_label_7, deskmoo_font_medium, 0);
-        lv_obj_set_style_text_color(lv_label_7, lv_color_hex(0xA5B4D8), 0);
-        lv_obj_set_style_text_letter_space(lv_label_7, 2, 0);
+        lv_obj_t * lv_label_11 = lv_label_create(lv_obj_0);
+        lv_label_set_text(lv_label_11, "10:30");
+        lv_obj_set_x(lv_label_11, 213);
+        lv_obj_set_y(lv_label_11, 5);
+        lv_obj_set_style_text_font(lv_label_11, latin_font_small_monospaced, 0);
+        lv_obj_set_style_text_color(lv_label_11, lv_color_hex(0xffffff), 0);
+        lv_obj_set_style_text_letter_space(lv_label_11, 0, 0);
 
         the_root = lv_obj_0;
     }
