@@ -138,6 +138,17 @@ extern const void * worker_move2;
 extern const void * worker_move3;
 extern const void * worker_move4;
 extern const void * worker_move5;
+extern const void * coffee_frame1;
+extern const void * coffee_frame2;
+extern const void * coffee_frame3;
+extern const void * coffee_frame4;
+extern const void * coffee_frame5;
+extern const void * coffee_frame6;
+extern const void * plant_frame1;
+extern const void * plant_frame2;
+extern const void * plant_frame3;
+extern const void * plant_frame4;
+extern const void * plant_frame5;
 
 /*----------------
  * Subjects

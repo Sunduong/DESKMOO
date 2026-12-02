@@ -213,6 +213,18 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_bg_image_src(btn_exit, home_exit, 0);
         lv_obj_set_style_bg_image_src(btn_exit, home_exit_highlight, LV_STATE_FOCUSED);
 
+        lv_obj_t * coffee_motion = lv_image_create(lv_obj_0);
+        lv_obj_set_name(coffee_motion, "coffee_motion");
+        lv_image_set_src(coffee_motion, coffee_frame1);
+        lv_obj_set_x(coffee_motion, 240);
+        lv_obj_set_y(coffee_motion, 177);
+
+        lv_obj_t * plant_motion = lv_image_create(lv_obj_0);
+        lv_obj_set_name(plant_motion, "plant_motion");
+        lv_image_set_src(plant_motion, plant_frame1);
+        lv_obj_set_x(plant_motion, 421);
+        lv_obj_set_y(plant_motion, 169);
+
         lv_obj_t * lv_label_5 = lv_label_create(lv_obj_0);
         lv_label_set_text(lv_label_5, "10:30");
         lv_obj_set_x(lv_label_5, 213);

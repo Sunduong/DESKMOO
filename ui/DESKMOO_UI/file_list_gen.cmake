@@ -12,6 +12,12 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_small_monospaced_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/break_time_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/break_time_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame3_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame4_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame5_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame6_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/focus_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/focus_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/frame_00_data.c
@@ -30,6 +36,11 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/home_parent_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/home_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/nav_default_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame3_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame4_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame5_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_selected_data.c

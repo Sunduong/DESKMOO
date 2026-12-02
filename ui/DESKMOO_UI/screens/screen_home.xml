@@ -64,6 +64,7 @@
 		/>
 
 		<lv_image src="home_parent" x="255" y="25" />
+
 		<lv_button
 			name="btn_focus"
 			x="267"
@@ -171,6 +172,9 @@
 			style_bg_image_src="home_exit"
 			style_bg_image_src-focused="home_exit_highlight"
 		/>
+
+		<lv_image name="coffee_motion" src="coffee_frame1" x="240" y="177" />
+		<lv_image name="plant_motion" src="plant_frame1" x="421" y="169" />
 
 		<lv_label
 			text="10:30"

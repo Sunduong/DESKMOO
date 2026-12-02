@@ -208,6 +208,65 @@
 			src_path="images/background/home/focus/parts/move5.png"
 			color_format="i8"
 		/>
+
+		<!-- HOME coffee -->
+		<data
+			name="coffee_frame1"
+			src_path="images/background/home/coffee/coffee_frame1.png"
+			color_format="i8"
+		/>
+		<data
+			name="coffee_frame2"
+			src_path="images/background/home/coffee/coffee_frame2.png"
+			color_format="i8"
+		/>
+		<data
+			name="coffee_frame3"
+			src_path="images/background/home/coffee/coffee_frame3.png"
+			color_format="i8"
+		/>
+		<data
+			name="coffee_frame4"
+			src_path="images/background/home/coffee/coffee_frame4.png"
+			color_format="i8"
+		/>
+		<data
+			name="coffee_frame5"
+			src_path="images/background/home/coffee/coffee_frame5.png"
+			color_format="i8"
+		/>
+		<data
+			name="coffee_frame6"
+			src_path="images/background/home/coffee/coffee_frame6.png"
+			color_format="i8"
+		/>
+
+		<!-- HOME potted plant -->
+		<data
+			name="plant_frame1"
+			src_path="images/background/home/plant/plant_frame1.png"
+			color_format="i8"
+		/>
+		<data
+			name="plant_frame2"
+			src_path="images/background/home/plant/plant_frame2.png"
+			color_format="i8"
+		/>
+		<data
+			name="plant_frame3"
+			src_path="images/background/home/plant/plant_frame3.png"
+			color_format="i8"
+		/>
+		<data
+			name="plant_frame4"
+			src_path="images/background/home/plant/plant_frame4.png"
+			color_format="i8"
+		/>
+		<data
+			name="plant_frame5"
+			src_path="images/background/home/plant/plant_frame5.png"
+			color_format="i8"
+		/>
 	</images>
 
 	<fonts>

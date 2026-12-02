@@ -145,6 +145,28 @@ const void * worker_move4 = NULL;
 extern const void * worker_move4_data;
 const void * worker_move5 = NULL;
 extern const void * worker_move5_data;
+const void * coffee_frame1 = NULL;
+extern const void * coffee_frame1_data;
+const void * coffee_frame2 = NULL;
+extern const void * coffee_frame2_data;
+const void * coffee_frame3 = NULL;
+extern const void * coffee_frame3_data;
+const void * coffee_frame4 = NULL;
+extern const void * coffee_frame4_data;
+const void * coffee_frame5 = NULL;
+extern const void * coffee_frame5_data;
+const void * coffee_frame6 = NULL;
+extern const void * coffee_frame6_data;
+const void * plant_frame1 = NULL;
+extern const void * plant_frame1_data;
+const void * plant_frame2 = NULL;
+extern const void * plant_frame2_data;
+const void * plant_frame3 = NULL;
+extern const void * plant_frame3_data;
+const void * plant_frame4 = NULL;
+extern const void * plant_frame4_data;
+const void * plant_frame5 = NULL;
+extern const void * plant_frame5_data;
 
 /*----------------
  * Global styles
@@ -370,6 +392,50 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!worker_move5) {
             worker_move5 = &worker_move5_data;
         }
+        /* coffee_frame1 */
+        if (!coffee_frame1) {
+            coffee_frame1 = &coffee_frame1_data;
+        }
+        /* coffee_frame2 */
+        if (!coffee_frame2) {
+            coffee_frame2 = &coffee_frame2_data;
+        }
+        /* coffee_frame3 */
+        if (!coffee_frame3) {
+            coffee_frame3 = &coffee_frame3_data;
+        }
+        /* coffee_frame4 */
+        if (!coffee_frame4) {
+            coffee_frame4 = &coffee_frame4_data;
+        }
+        /* coffee_frame5 */
+        if (!coffee_frame5) {
+            coffee_frame5 = &coffee_frame5_data;
+        }
+        /* coffee_frame6 */
+        if (!coffee_frame6) {
+            coffee_frame6 = &coffee_frame6_data;
+        }
+        /* plant_frame1 */
+        if (!plant_frame1) {
+            plant_frame1 = &plant_frame1_data;
+        }
+        /* plant_frame2 */
+        if (!plant_frame2) {
+            plant_frame2 = &plant_frame2_data;
+        }
+        /* plant_frame3 */
+        if (!plant_frame3) {
+            plant_frame3 = &plant_frame3_data;
+        }
+        /* plant_frame4 */
+        if (!plant_frame4) {
+            plant_frame4 = &plant_frame4_data;
+        }
+        /* plant_frame5 */
+        if (!plant_frame5) {
+            plant_frame5 = &plant_frame5_data;
+        }
     }
     #endif
 
@@ -455,6 +521,17 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "worker_move3", worker_move3);
     lv_xml_register_image(NULL, "worker_move4", worker_move4);
     lv_xml_register_image(NULL, "worker_move5", worker_move5);
+    lv_xml_register_image(NULL, "coffee_frame1", coffee_frame1);
+    lv_xml_register_image(NULL, "coffee_frame2", coffee_frame2);
+    lv_xml_register_image(NULL, "coffee_frame3", coffee_frame3);
+    lv_xml_register_image(NULL, "coffee_frame4", coffee_frame4);
+    lv_xml_register_image(NULL, "coffee_frame5", coffee_frame5);
+    lv_xml_register_image(NULL, "coffee_frame6", coffee_frame6);
+    lv_xml_register_image(NULL, "plant_frame1", plant_frame1);
+    lv_xml_register_image(NULL, "plant_frame2", plant_frame2);
+    lv_xml_register_image(NULL, "plant_frame3", plant_frame3);
+    lv_xml_register_image(NULL, "plant_frame4", plant_frame4);
+    lv_xml_register_image(NULL, "plant_frame5", plant_frame5);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0
