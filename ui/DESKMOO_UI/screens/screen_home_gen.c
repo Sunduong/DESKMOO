@@ -118,7 +118,7 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_hidden(panel_home, false);
         lv_obj_t * lv_label_0 = lv_label_create(panel_home);
         lv_label_set_text(lv_label_0, "TODAY");
-        lv_obj_set_x(lv_label_0, 45);
+        lv_obj_set_x(lv_label_0, 46);
         lv_obj_set_y(lv_label_0, 15);
         lv_obj_set_style_text_font(lv_label_0, deskmoo_font_medium, 0);
         lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0x5b5692), 0);
@@ -242,7 +242,7 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_hidden(panel_focus, true);
         lv_obj_t * lv_label_7 = lv_label_create(panel_focus);
         lv_label_set_text(lv_label_7, "POMODORO");
-        lv_obj_set_x(lv_label_7, 30);
+        lv_obj_set_x(lv_label_7, 31);
         lv_obj_set_y(lv_label_7, 17);
         lv_obj_set_style_text_font(lv_label_7, deskmoo_font_medium, 0);
         lv_obj_set_style_text_color(lv_label_7, lv_color_hex(0x5b5692), 0);
@@ -256,21 +256,23 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_text_color(lv_label_8, lv_color_hex(0xA5B4D8), 0);
         lv_obj_set_style_text_letter_space(lv_label_8, 2, 0);
 
-        lv_obj_t * lv_label_9 = lv_label_create(panel_focus);
-        lv_label_set_text(lv_label_9, "25:00");
-        lv_obj_set_x(lv_label_9, 14);
-        lv_obj_set_y(lv_label_9, 62);
-        lv_obj_set_style_text_font(lv_label_9, latin_font_super_large_monospaced, 0);
-        lv_obj_set_style_text_color(lv_label_9, lv_color_hex(0x9f9d87), 0);
-        lv_obj_set_style_text_letter_space(lv_label_9, 2, 0);
+        lv_obj_t * focus_time_shadow = lv_label_create(panel_focus);
+        lv_obj_set_name(focus_time_shadow, "focus_time_shadow");
+        lv_label_set_text(focus_time_shadow, "25:00");
+        lv_obj_set_x(focus_time_shadow, 15);
+        lv_obj_set_y(focus_time_shadow, 62);
+        lv_obj_set_style_text_font(focus_time_shadow, latin_font_super_large_monospaced, 0);
+        lv_obj_set_style_text_color(focus_time_shadow, lv_color_hex(0x9f9d87), 0);
+        lv_obj_set_style_text_letter_space(focus_time_shadow, 2, 0);
 
-        lv_obj_t * lv_label_10 = lv_label_create(panel_focus);
-        lv_label_set_text(lv_label_10, "25:00");
-        lv_obj_set_x(lv_label_10, 13);
-        lv_obj_set_y(lv_label_10, 60);
-        lv_obj_set_style_text_font(lv_label_10, latin_font_super_large_monospaced, 0);
-        lv_obj_set_style_text_color(lv_label_10, lv_color_hex(0xfff100), 0);
-        lv_obj_set_style_text_letter_space(lv_label_10, 2, 0);
+        lv_obj_t * focus_time = lv_label_create(panel_focus);
+        lv_obj_set_name(focus_time, "focus_time");
+        lv_label_set_text(focus_time, "25:00");
+        lv_obj_set_x(focus_time, 13);
+        lv_obj_set_y(focus_time, 60);
+        lv_obj_set_style_text_font(focus_time, latin_font_super_large_monospaced, 0);
+        lv_obj_set_style_text_color(focus_time, lv_color_hex(0xfff100), 0);
+        lv_obj_set_style_text_letter_space(focus_time, 2, 0);
 
         lv_obj_t * btn_focus_play = lv_button_create(panel_focus);
         lv_obj_set_name(btn_focus_play, "btn_focus_play");
@@ -344,13 +346,13 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_x(plant_motion, 421);
         lv_obj_set_y(plant_motion, 169);
 
-        lv_obj_t * lv_label_11 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_11, "10:30");
-        lv_obj_set_x(lv_label_11, 213);
-        lv_obj_set_y(lv_label_11, 5);
-        lv_obj_set_style_text_font(lv_label_11, latin_font_small_monospaced, 0);
-        lv_obj_set_style_text_color(lv_label_11, lv_color_hex(0xffffff), 0);
-        lv_obj_set_style_text_letter_space(lv_label_11, 0, 0);
+        lv_obj_t * lv_label_9 = lv_label_create(lv_obj_0);
+        lv_label_set_text(lv_label_9, "10:30");
+        lv_obj_set_x(lv_label_9, 213);
+        lv_obj_set_y(lv_label_9, 5);
+        lv_obj_set_style_text_font(lv_label_9, latin_font_small_monospaced, 0);
+        lv_obj_set_style_text_color(lv_label_9, lv_color_hex(0xffffff), 0);
+        lv_obj_set_style_text_letter_space(lv_label_9, 0, 0);
 
         the_root = lv_obj_0;
     }
