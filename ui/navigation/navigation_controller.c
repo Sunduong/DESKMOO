@@ -35,6 +35,8 @@ static nav_item_t items[] = {
 static lv_obj_t *owner_screen;
 static lv_obj_t *panel_home;
 static lv_obj_t *panel_focus;
+static lv_obj_t *focus_play;
+static lv_obj_t *focus_pause;
 static lv_group_t *group; 
 static lv_indev_t *encoder;
 static nav_scope_t active_scope;
@@ -53,7 +55,7 @@ static void enter_scope(nav_scope_t scope)
     active_scope = scope;
     lv_group_set_editing(group, false);
     for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
-        if (items[i].scope == scope) {
+        if (items[i].scope == scope && !lv_obj_is_hidden(items[i].object)) {
             lv_group_add_obj(group, items[i].object);
         }
     }
@@ -72,6 +74,13 @@ static void on_short_click(lv_event_t *event)
 {
     const nav_item_t *item = lv_event_get_user_data(event);
     if (item->scope != active_scope) return;
+    if (item->object == focus_play || item->object == focus_pause) {
+        bool show_pause = item->object == focus_play;
+        lv_obj_set_hidden(focus_play, show_pause);
+        lv_obj_set_hidden(focus_pause, !show_pause);
+        enter_scope(active_scope);
+        return;
+    }
     if (active_scope == NAV_BAR) select_tab(item->object);
     if (item->destination != active_scope) {
         lv_obj_set_hidden(panel_home, item->destination != NAV_HOME_POPUP);
@@ -90,6 +99,8 @@ static void on_screen_delete(lv_event_t *event)
     owner_screen = NULL;
     panel_home = NULL;
     panel_focus = NULL;
+    focus_play = NULL;
+    focus_pause = NULL;
     for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
         items[i].object = NULL;
     }
@@ -131,6 +142,10 @@ esp_err_t navigation_controller_init(lv_obj_t *screen)
     lv_timer_set_period(lv_indev_get_read_timer(encoder), 30);
 
     owner_screen = screen;
+    focus_play = lv_obj_find_by_name(screen, "btn_focus_play");
+    focus_pause = lv_obj_find_by_name(screen, "btn_focus_pause");
+    lv_obj_set_hidden(focus_play, false);
+    lv_obj_set_hidden(focus_pause, true);
     lv_obj_add_event_cb(screen, on_screen_delete, LV_EVENT_DELETE, NULL);
     for (size_t i = 0; i < LV_ARRAYLEN(items); i++) {
         lv_obj_add_event_cb(items[i].object, on_short_click, LV_EVENT_SHORT_CLICKED, &items[i]);
