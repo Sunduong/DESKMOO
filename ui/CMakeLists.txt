@@ -5,7 +5,7 @@ idf_component_register(
     SRCS "deskmoo_ui_app.c" "scene/scene_animation.c" ${LV_EDITOR_PROJECT_SOURCES}
     INCLUDE_DIRS "."
     PRIV_INCLUDE_DIRS "${ui_export_dir}"
-    PRIV_REQUIRES lvgl__lvgl navigation
+    PRIV_REQUIRES lvgl__lvgl menu
 )
 
 target_compile_definitions(${COMPONENT_LIB} PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)

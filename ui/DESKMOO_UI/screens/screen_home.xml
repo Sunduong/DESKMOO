@@ -71,11 +71,11 @@
 			y="25"
 			width="214"
 			height="193"
-			hidden="false"
+			hidden="true"
 		>
 			<lv_label
 				text="TODAY"
-				x="46"
+				x="41"
 				y="15"
 				style_text_font="deskmoo_font_medium"
 				style_text_color="0x5b5692"
@@ -83,7 +83,7 @@
 			/>
 			<lv_label
 				text="TODAY"
-				x="45"
+				x="40"
 				y="13"
 				style_text_font="deskmoo_font_medium"
 				style_text_color="0xA5B4D8"
@@ -140,7 +140,7 @@
 				style_text_color-focused="0x42E8FF"
 			>
 				<lv_label
-					text="AWAY"
+					text="ALARM"
 					x="50"
 					y="10"
 					style_text_font="deskmoo_font_small"
@@ -177,28 +177,12 @@
 					style_text_font="deskmoo_font_small"
 				/>
 				<lv_label
-					text="7 DAYS"
+					text="TODAY"
 					x="50"
 					y="23"
 					style_text_font="deskmoo_font_pico8_large"
 				/>
 			</lv_button>
-
-			<lv_button
-				name="btn_exit"
-				x="20"
-				y="13"
-				width="14"
-				height="13"
-				style_bg_opa="0"
-				style_border_width="0"
-				style_shadow_width="0"
-				style_outline_width="0"
-				style_radius="0"
-				style_pad_all="0"
-				style_bg_image_src="home_exit"
-				style_bg_image_src-focused="home_exit_highlight"
-			/>
 		</lv_image>
 
 		<!-- POPUP HOME >> FOCUS -->
@@ -209,11 +193,11 @@
 			y="25"
 			width="141"
 			height="193"
-			hidden="true"
+			hidden="false"
 		>
 			<lv_label
 				text="POMODORO"
-				x="31"
+				x="38"
 				y="17"
 				style_text_font="deskmoo_font_medium"
 				style_text_color="0x5b5692"
@@ -221,7 +205,7 @@
 			/>
 			<lv_label
 				text="POMODORO"
-				x="30"
+				x="37"
 				y="15"
 				style_text_font="deskmoo_font_medium"
 				style_text_color="0xA5B4D8"
@@ -289,21 +273,6 @@
 				style_pad_all="0"
 				style_bg_image_src="reset"
 				style_bg_image_src-focused="reset_highlight"
-			/>
-			<lv_button
-				name="btn_focus_exit"
-				x="10"
-				y="15"
-				width="14"
-				height="13"
-				style_bg_opa="0"
-				style_border_width="0"
-				style_shadow_width="0"
-				style_outline_width="0"
-				style_radius="0"
-				style_pad_all="0"
-				style_bg_image_src="home_exit"
-				style_bg_image_src-focused="home_exit_highlight"
 			/>
 		</lv_image>
 		<lv_image name="coffee_motion" src="coffee_frame1" x="240" y="177" />

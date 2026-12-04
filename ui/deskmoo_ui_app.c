@@ -1,7 +1,7 @@
 #include "deskmoo_ui_app.h"
 
 #include "DESKMOO_UI.h"
-#include "navigation_controller.h"
+#include "menu_frame.h"
 #include "scene/scene_animation.h"
 
 esp_err_t deskmoo_ui_start(void)
@@ -11,6 +11,5 @@ esp_err_t deskmoo_ui_start(void)
     if (home == NULL) return ESP_FAIL;
 
     scene_animation_play_home(home);
-    lv_screen_load(home);
-    return navigation_controller_init(home);
+    return menu_nav_start(home);
 }
