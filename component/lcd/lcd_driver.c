@@ -125,7 +125,7 @@ void lcd_init(lcd_t *lcd, spi_host_device_t host)
 
     // Add LCD device on bus
     spi_device_interface_config_t devcfg = {
-        .clock_speed_hz = 20 * 1000 * 1000, // 20 MHz
+        .clock_speed_hz = 60 * 1000 * 1000, // 20 MHz
         .mode = 0, // SPI mode 0
         .spics_io_num = SPI_LCD_CS_PIN, // SPI_LCD_CS_PIN, control manually
         .queue_size = 7,

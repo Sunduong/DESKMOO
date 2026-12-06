@@ -16,9 +16,12 @@ lcd_t lcd;
 #define NAV_BAR_WIDTH                               480
 #define NAV_BAR_HEIGHT                              32
 #define DRAW_LINES                                  16
+#define LCD_TRANSFER_LINES                          8
 
 static uint8_t draw_buffer[NAV_BAR_WIDTH * DRAW_LINES * 2]          __attribute__((aligned(4)));
-DMA_ATTR static uint8_t lcd_row_rgb666[NAV_BAR_WIDTH * 3];
+DMA_ATTR static uint8_t lcd_strip_rgb666[NAV_BAR_WIDTH * LCD_TRANSFER_LINES * 3];
+_Static_assert(sizeof(lcd_strip_rgb666) <= SPI_BUS_MAX_TRANSFER_SIZE,
+               "RGB666 strip exceeds SPI bus transfer size");
 
 static uint32_t deskmoo_tick(void)
 {
@@ -58,9 +61,11 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     ESP_LOGD("LVGL_FLUSH", "SPI ACQUIRED");
 
     esp_err_t err = ESP_OK;
+    int32_t buffered_rows = 0;
     for (int32_t y = 0; y < height; y++)
     {
         const uint8_t *src = px_map + y * stride;
+        uint8_t *row = lcd_strip_rgb666 + buffered_rows * width * 3;
         for (int32_t x = 0; x < width; x++)
         {
             /* RGB565 is native little-endian on ESP32-S3. */
@@ -74,16 +79,20 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
             uint8_t b6 = (b5 << 1) | (b5 >> 4);
 
             /* LCD receives 6-bit color. */
-            lcd_row_rgb666[x * 3] = r6 << 2;
-            lcd_row_rgb666[x * 3 + 1] = g6 << 2;
-            lcd_row_rgb666[x * 3 + 2] = b6 << 2;
+            row[x * 3] = r6 << 2;
+            row[x * 3 + 1] = g6 << 2;
+            row[x * 3 + 2] = b6 << 2;
         }
 
-        err = lcd_streaming_write(lcd, lcd_row_rgb666, width * 3);
+        buffered_rows++;
+        if (buffered_rows < LCD_TRANSFER_LINES && y + 1 < height) continue;
+
+        err = lcd_streaming_write(lcd, lcd_strip_rgb666, buffered_rows * width * 3);
         if (err != ESP_OK)
         {
             break;
         }
+        buffered_rows = 0;
     }
 
     lcd_streaming_end_write(lcd);
