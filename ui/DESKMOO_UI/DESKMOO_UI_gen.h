@@ -92,6 +92,7 @@ static inline int32_t DESKMOO_UI_style_transition_bezier_path_helper(const lv_an
 /* Targets: any */
 extern lv_font_t * latin_font_large_monospaced;
 extern lv_font_t * latin_font_super_large_monospaced;
+extern lv_font_t * latin_font_super_super_large_monospaced;
 extern lv_font_t * latin_font_small_monospaced;
 extern lv_font_t * deskmoo_font_pico8_large;
 extern lv_font_t * deskmoo_font_small;
@@ -156,10 +157,14 @@ extern const void * pause;
 extern const void * pause_highlight;
 extern const void * reset;
 extern const void * reset_highlight;
+extern const void * transition_focus_complete_banner;
+extern const void * tomato_completed;
 
 /*----------------
  * Subjects
  *----------------*/
+
+extern lv_subject_t * subject_focus_complete;
 
 /**********************
  * GLOBAL PROTOTYPES
@@ -189,6 +194,7 @@ void DESKMOO_UI_init_gen(const char * asset_path);
 
 /*Include all the widgets, components and screens of this library*/
 #include "components/home_worker_gen.h"
+#include "components/transition_overlay_gen.h"
 #include "screens/screen_home_gen.h"
 
 #ifdef __cplusplus

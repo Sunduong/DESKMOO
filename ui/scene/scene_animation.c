@@ -47,6 +47,19 @@ static void show_frame(void *widget, int32_t index)
     }
 }
 
+static void on_focus_overlay_changed(lv_observer_t *observer, lv_subject_t *subject)
+{
+    lv_obj_t *image = lv_observer_get_target_obj(observer);
+    lv_anim_t *loop = lv_anim_get(image, show_frame);
+    if (loop == NULL) return;
+
+    if (lv_subject_get_int(subject)) {
+        lv_anim_pause(loop);
+    } else {
+        lv_anim_resume(loop);
+    }
+}
+
 static void play_image_loop(lv_obj_t *home, const anim_desc_t *desc)
 {
     lv_obj_t *image = lv_obj_find_by_name(home, desc->widget_name);
@@ -67,7 +80,9 @@ static void play_image_loop(lv_obj_t *home, const anim_desc_t *desc)
     lv_anim_set_values(&animation, 0, desc->frame_count);
     lv_anim_set_duration(&animation, desc->frame_count * desc->frame_ms);
     lv_anim_set_repeat_count(&animation, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_start(&animation);
+    if (lv_anim_start(&animation) != NULL) {
+        lv_subject_add_observer_obj(subject_focus_complete, on_focus_overlay_changed, image, NULL);
+    }
 }
 
 void scene_animation_play_home(lv_obj_t *home)

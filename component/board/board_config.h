@@ -25,6 +25,7 @@
 #define CHUNK_SIZE_PER_TRANSACTION  4092
 #define SPI_BUS_MAX_TRANSFER_SIZE   (64 * 1024)
 #define LCD_QUEUE_SIZE              7
+#define LCD_SPI_CLOCK_HZ            60 * 1000 * 1000 // 60 MHz
 
 // ──────────────────────────── BUTTON setting ────────────────────────────
 #define ENCODER_CLK_PIN         4

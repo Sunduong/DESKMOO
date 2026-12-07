@@ -61,6 +61,8 @@ lv_font_t * latin_font_large_monospaced;
 extern lv_font_t latin_font_large_monospaced_data;
 lv_font_t * latin_font_super_large_monospaced;
 extern lv_font_t latin_font_super_large_monospaced_data;
+lv_font_t * latin_font_super_super_large_monospaced;
+extern lv_font_t latin_font_super_super_large_monospaced_data;
 lv_font_t * latin_font_small_monospaced;
 extern lv_font_t latin_font_small_monospaced_data;
 lv_font_t * deskmoo_font_pico8_large;
@@ -181,6 +183,10 @@ const void * reset = NULL;
 extern const void * reset_data;
 const void * reset_highlight = NULL;
 extern const void * reset_highlight_data;
+const void * transition_focus_complete_banner = NULL;
+extern const void * transition_focus_complete_banner_data;
+const void * tomato_completed = NULL;
+extern const void * tomato_completed_data;
 
 /*----------------
  * Global styles
@@ -189,6 +195,8 @@ extern const void * reset_highlight_data;
 /*----------------
  * Subjects
  *----------------*/
+
+lv_subject_t * subject_focus_complete;
 
 /**********************
  *      MACROS
@@ -230,6 +238,12 @@ void DESKMOO_UI_init_gen(const char * asset_path)
             /* latin_font_super_large_monospaced */
             /* get font 'latin_font_super_large_monospaced' from a C array */
             latin_font_super_large_monospaced = &latin_font_super_large_monospaced_data;
+
+        }
+        if (!latin_font_super_super_large_monospaced) {
+            /* latin_font_super_super_large_monospaced */
+            /* get font 'latin_font_super_super_large_monospaced' from a C array */
+            latin_font_super_super_large_monospaced = &latin_font_super_super_large_monospaced_data;
 
         }
         if (!latin_font_small_monospaced) {
@@ -478,6 +492,14 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!reset_highlight) {
             reset_highlight = &reset_highlight_data;
         }
+        /* transition_focus_complete_banner */
+        if (!transition_focus_complete_banner) {
+            transition_focus_complete_banner = &transition_focus_complete_banner_data;
+        }
+        /* tomato_completed */
+        if (!tomato_completed) {
+            tomato_completed = &tomato_completed_data;
+        }
     }
     #endif
 
@@ -488,6 +510,11 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     /*----------------
      * Subjects
      *----------------*/
+    subject_focus_complete = lv_subject_create(LV_SUBJECT_TYPE_INT);
+    lv_subject_set_min_value_int(subject_focus_complete, 0);
+    lv_subject_set_max_value_int(subject_focus_complete, 1);
+    lv_subject_set_int(subject_focus_complete, 0);
+
     /*----------------
      * Translations
      *----------------*/
@@ -504,6 +531,7 @@ void DESKMOO_UI_init_gen(const char * asset_path)
        defined in another from causing assertion failures during rendering of the Preview. */
     check_font(&latin_font_large_monospaced, "latin_font_large_monospaced");
     check_font(&latin_font_super_large_monospaced, "latin_font_super_large_monospaced");
+    check_font(&latin_font_super_super_large_monospaced, "latin_font_super_super_large_monospaced");
     check_font(&latin_font_small_monospaced, "latin_font_small_monospaced");
     check_font(&deskmoo_font_pico8_large, "deskmoo_font_pico8_large");
     check_font(&deskmoo_font_small, "deskmoo_font_small");
@@ -512,12 +540,14 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     /* Register fonts */
     lv_xml_register_font(NULL, "latin_font_large_monospaced", latin_font_large_monospaced);
     lv_xml_register_font(NULL, "latin_font_super_large_monospaced", latin_font_super_large_monospaced);
+    lv_xml_register_font(NULL, "latin_font_super_super_large_monospaced", latin_font_super_super_large_monospaced);
     lv_xml_register_font(NULL, "latin_font_small_monospaced", latin_font_small_monospaced);
     lv_xml_register_font(NULL, "deskmoo_font_pico8_large", deskmoo_font_pico8_large);
     lv_xml_register_font(NULL, "deskmoo_font_small", deskmoo_font_small);
     lv_xml_register_font(NULL, "deskmoo_font_medium", deskmoo_font_medium);
 
     /* Register subjects */
+    lv_xml_register_subject(NULL, "subject_focus_complete", subject_focus_complete);
 
     /* Register callbacks */
 
@@ -581,6 +611,8 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "pause_highlight", pause_highlight);
     lv_xml_register_image(NULL, "reset", reset);
     lv_xml_register_image(NULL, "reset_highlight", reset_highlight);
+    lv_xml_register_image(NULL, "transition_focus_complete_banner", transition_focus_complete_banner);
+    lv_xml_register_image(NULL, "tomato_completed", tomato_completed);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

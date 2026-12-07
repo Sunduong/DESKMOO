@@ -5,3 +5,5 @@ CONFIG_IDF_TARGET="esp32s3"
 CONFIG_BLINK_GPIO=48
 CONFIG_LV_USE_OBJ_NAME=y
 CONFIG_LV_USE_TRANSLATION=y
+# Reserve room for the ARGB layer and scratch buffer used by the title zoom.
+CONFIG_LV_MEM_SIZE=131072

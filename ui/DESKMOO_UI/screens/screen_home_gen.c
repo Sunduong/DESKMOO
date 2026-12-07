@@ -18,6 +18,11 @@
  *      TYPEDEFS
  **********************/
 
+typedef struct {
+    /* One bit per `{…}` trigger, so only a false-to-true edge fires */
+    uint8_t play_timeline_event_focus_complete_overlay_prev : 1;
+} screen_home_t;
+
 /***********************
  *  STATIC VARIABLES
  **********************/
@@ -25,6 +30,14 @@
 /***********************
  *  STATIC PROTOTYPES
  **********************/
+
+static void screen_home_destroy_instance(screen_home_t * inst);
+static void screen_home_delete_cb(lv_event_t * e);
+/* Private event code for a condition trigger. One per XML element, never per
+ * instance, so it cannot run away. */
+static lv_event_code_t screen_home_play_timeline_event_trigger_code;
+static void screen_home_focus_complete_overlay_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_home_focus_complete_overlay_play_timeline_event_cond_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -36,6 +49,9 @@ lv_obj_t * screen_home_create(void)
 
 
     lv_obj_t * the_root = NULL;
+
+    screen_home_t * inst = lv_malloc(sizeof(screen_home_t));
+    lv_memzero(inst, sizeof(screen_home_t));
 
     #if DESKMOO_UI_CHECK_COMPILE_TARGET(DESKMOO_UI_TARGET_ALL)
     if (DESKMOO_UI_check_target(DESKMOO_UI_TARGET_ALL)) {
@@ -324,9 +340,20 @@ lv_obj_t * screen_home_create(void)
         lv_obj_set_style_text_color(lv_label_9, lv_color_hex(0xffffff), 0);
         lv_obj_set_style_text_letter_space(lv_label_9, 0, 0);
 
+        lv_obj_t * focus_complete_overlay = transition_overlay_create(lv_obj_0, transition_focus_complete_banner);
+        lv_obj_set_name(focus_complete_overlay, "focus_complete_overlay");
+        lv_subject_add_observer_obj(subject_focus_complete, screen_home_focus_complete_overlay_hidden_binding_cb, focus_complete_overlay, NULL);
+        if(screen_home_play_timeline_event_trigger_code == 0) screen_home_play_timeline_event_trigger_code = lv_event_register_id();
+
+        lv_obj_add_play_timeline_event(focus_complete_overlay, screen_home_play_timeline_event_trigger_code, transition_overlay_get_timeline(focus_complete_overlay, TRANSITION_OVERLAY_TIMELINE_TIMELINE_DIM), 0, false);
+        lv_subject_add_observer_obj(subject_focus_complete, screen_home_focus_complete_overlay_play_timeline_event_cond_cb, focus_complete_overlay, inst);
+
         the_root = lv_obj_0;
     }
     #endif
+
+    if(the_root) lv_obj_add_event_cb(the_root, screen_home_delete_cb, LV_EVENT_DELETE, inst);
+    else screen_home_destroy_instance(inst); /* no target matched, so nothing owns it */
 
     LV_TRACE_OBJ_CREATE("finished");
 
@@ -336,4 +363,31 @@ lv_obj_t * screen_home_create(void)
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+
+static void screen_home_destroy_instance(screen_home_t * inst)
+{
+    lv_free(inst);
+}
+
+static void screen_home_delete_cb(lv_event_t * e)
+{
+    screen_home_destroy_instance(lv_event_get_user_data(e));
+}
+
+static void screen_home_focus_complete_overlay_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_hidden(obj, lv_subject_get_int(subject_focus_complete) == 0);
+}
+
+static void screen_home_focus_complete_overlay_play_timeline_event_cond_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    screen_home_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    bool now = (lv_subject_get_int(subject_focus_complete) == 1);
+    if(now && !inst->play_timeline_event_focus_complete_overlay_prev) lv_obj_send_event(obj, screen_home_play_timeline_event_trigger_code, NULL);
+    inst->play_timeline_event_focus_complete_overlay_prev = now;
+}
 

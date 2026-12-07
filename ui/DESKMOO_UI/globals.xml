@@ -8,7 +8,12 @@
 	</consts>
 
 	<subjects>
-		<!-- Add <int>, <string>, or <float> subjects here -->
+		<int
+			name="subject_focus_complete"
+			value="0"
+			min_value="0"
+			max_value="1"
+		/>
 	</subjects>
 
 	<images>
@@ -268,7 +273,7 @@
 			color_format="i8"
 		/>
 
-		<!-- HOME FOCUS Panel -->
+		<!-- HOME FOCUS POPUP Panel -->
 		<data
 			name="focus_parent"
 			src_path="images/popup/home/focus_parent.png"
@@ -304,6 +309,19 @@
 			src_path="images/popup/home/reset_highlight.png"
 			color_format="i4"
 		/>
+
+		<!-- TRANSITION BANNER -->
+		<data
+			name="transition_focus_complete_banner"
+			src_path="images/transition/focus_complete_banner.png"
+			color_format="i4"
+		/>
+
+		<data
+			name="tomato_completed"
+			src_path="images/transition/tomato_completed.png"
+			color_format="i8"
+		/>
 	</images>
 
 	<fonts>
@@ -319,6 +337,14 @@
 			name="latin_font_super_large_monospaced"
 			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
 			size="20"
+			bpp="4"
+			as_file="false"
+			range="0x20-0x7E"
+		/>
+		<bin
+			name="latin_font_super_super_large_monospaced"
+			src_path="fonts/Tomorrow_Night_Monospaced.ttf"
+			size="40"
 			bpp="4"
 			as_file="false"
 			range="0x20-0x7E"

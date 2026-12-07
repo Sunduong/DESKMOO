@@ -71,7 +71,7 @@
 			y="25"
 			width="214"
 			height="193"
-			hidden="true"
+			hidden="false"
 		>
 			<lv_label
 				text="TODAY"
@@ -193,7 +193,7 @@
 			y="25"
 			width="141"
 			height="193"
-			hidden="false"
+			hidden="true"
 		>
 			<lv_label
 				text="POMODORO"
@@ -278,6 +278,7 @@
 		<lv_image name="coffee_motion" src="coffee_frame1" x="240" y="177" />
 		<lv_image name="plant_motion" src="plant_frame1" x="421" y="169" />
 
+		<!-- Realtime Clock -->
 		<lv_label
 			text="10:30"
 			x="213"
@@ -286,5 +287,18 @@
 			style_text_color="0xffffff"
 			style_text_letter_space="0"
 		/>
+
+		<!-- Transition Banner -->
+		<transition_overlay
+			name="focus_complete_overlay"
+			banner_src="transition_focus_complete_banner"
+			hidden="{subject_focus_complete EQ 0}"
+		>
+			<play_timeline_event
+				target="self"
+				timeline="timeline_dim"
+				trigger="{subject_focus_complete EQ 1}"
+			/>
+		</transition_overlay>
 	</view>
 </screen>

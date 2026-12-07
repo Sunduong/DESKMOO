@@ -15,7 +15,10 @@
 
 static const char *TAG = "HOME_ACT";
 
-enum { SESSION_MS = 25 * 60 * 1000 };
+enum 
+{
+    SESSION_MS = 1 * 5 * 1000
+};
 
 typedef struct {
     lv_timer_t *timer;
@@ -35,6 +38,37 @@ static void action_play(void);
 static void action_pause(void);
 static void action_reset(void);
 
+extern lv_subject_t *subject_focus_complete;
+static lv_timer_t *completion_timer;
+
+/* ═══════════════════════════════════════════════════════════════════
+ *  TRANSITION / VIEW of HOME branch
+ * ═══════════════════════════════════════════════════════════════════ */
+static void hide_completion(void)
+{
+    if (completion_timer != NULL) {
+        lv_timer_delete(completion_timer);
+        completion_timer = NULL;
+    }
+
+    lv_subject_set_int(subject_focus_complete, 0);
+}
+
+static void completion_timeout(lv_timer_t *timer)
+{
+    (void)timer;
+    hide_completion();
+}
+
+static void show_completion(void)
+{
+    if (completion_timer != NULL) return;
+
+    completion_timer = lv_timer_create(completion_timeout, 7000, NULL);
+    if (completion_timer == NULL) return;
+
+    lv_subject_set_int(subject_focus_complete, 1);
+}
 /* ═══════════════════════════════════════════════════════════════════
  *  ITEM TABLES + VIEW của nhánh HOME
  * ═══════════════════════════════════════════════════════════════════ */
@@ -124,6 +158,11 @@ static void countdown_tick(lv_timer_t *timer)
     if (ms == 0) {
         session.remaining_ms = 0;
         set_running(false);
+
+        if (menu_current_level() == LEVEL_SUBINSUB && menu_current_ctx() == MENU_CTX_FOCUS) 
+        {
+            show_completion();
+        }
     }
     display_time(ms);
 }

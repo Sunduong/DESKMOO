@@ -2,6 +2,7 @@ list(
   APPEND
   LV_EDITOR_PROJECT_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/components/home_worker_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/transition_overlay_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/DESKMOO_UI_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/DESKMOO_UI.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/deskmoo_font_medium_data.c
@@ -10,6 +11,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_large_monospaced_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_small_monospaced_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_super_large_monospaced_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/latin_font_super_super_large_monospaced_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/break_time_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/break_time_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame1_data.c
@@ -56,7 +58,9 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/streak_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/streak_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/tomato_completed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/top_nav_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/transition_focus_complete_banner_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/worker_base_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/worker_move1_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/worker_move2_data.c

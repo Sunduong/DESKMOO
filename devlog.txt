@@ -1,0 +1,10 @@
+FPS is too low and cannot make any transition effect
+
+Before:
+I (1082) ENCODER_DRIVER: Edges/detent=2, SW debounce=30 ms
+I (1092) APP_MAIN: KY-040 Encoder initialized!
+I (1322) LCD_BENCH: 480x320 full redraw: 162.59 ms, 6.15 equivalent FPS, flush 127.79 ms				--> Idle screen
+I (1322) main_task: Returned from app_main()
+I (7332) LCD_BENCH: 480x320 full redraw: 287.33 ms, 3.48 equivalent FPS, flush 128.03 ms				--> Home screen
+I (17222) LCD_BENCH: 480x320 full redraw: 353.34 ms, 2.83 equivalent FPS, flush 128.30 ms				--> Full transition "Focus Complete"
+I (24222) LCD_BENCH: 480x320 full redraw: 343.34 ms, 2.91 equivalent FPS, flush 128.03 ms				--> Home screen
