@@ -185,6 +185,10 @@ const void * reset_highlight = NULL;
 extern const void * reset_highlight_data;
 const void * transition_focus_complete_banner = NULL;
 extern const void * transition_focus_complete_banner_data;
+const void * focus_banner_left = NULL;
+extern const void * focus_banner_left_data;
+const void * focus_banner_right = NULL;
+extern const void * focus_banner_right_data;
 const void * tomato_completed = NULL;
 extern const void * tomato_completed_data;
 
@@ -496,6 +500,14 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!transition_focus_complete_banner) {
             transition_focus_complete_banner = &transition_focus_complete_banner_data;
         }
+        /* focus_banner_left */
+        if (!focus_banner_left) {
+            focus_banner_left = &focus_banner_left_data;
+        }
+        /* focus_banner_right */
+        if (!focus_banner_right) {
+            focus_banner_right = &focus_banner_right_data;
+        }
         /* tomato_completed */
         if (!tomato_completed) {
             tomato_completed = &tomato_completed_data;
@@ -612,6 +624,8 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "reset", reset);
     lv_xml_register_image(NULL, "reset_highlight", reset_highlight);
     lv_xml_register_image(NULL, "transition_focus_complete_banner", transition_focus_complete_banner);
+    lv_xml_register_image(NULL, "focus_banner_left", focus_banner_left);
+    lv_xml_register_image(NULL, "focus_banner_right", focus_banner_right);
     lv_xml_register_image(NULL, "tomato_completed", tomato_completed);
 #endif
 

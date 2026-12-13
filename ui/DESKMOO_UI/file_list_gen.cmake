@@ -20,6 +20,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame4_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame5_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/coffee_frame6_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/focus_banner_left_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/focus_banner_right_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/focus_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/focus_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/focus_parent_data.c

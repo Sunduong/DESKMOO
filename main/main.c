@@ -15,26 +15,28 @@
 static const char *TAG = "APP_MAIN";
 lcd_t lcd;
 
-#define NAV_BAR_WIDTH                               480
-#define NAV_BAR_HEIGHT                              32
-#define DRAW_LINES                                  16
+#define DRAW_LINES 20
 
-static uint8_t draw_buffer[NAV_BAR_WIDTH * DRAW_LINES * 3]          __attribute__((aligned(4)));
-/* Buffer gói dữ liệu liền kề (dùng khi LVGL thêm padding stride cho vùng có width lẻ). */
-static uint8_t flush_pack_buf[NAV_BAR_WIDTH * DRAW_LINES * 3]       __attribute__((aligned(4)));
+/* In landscape the panel's native height is the length of one full row. */
+static uint8_t draw_buffer_a[LCD_HEIGHT * DRAW_LINES * 3] __attribute__((aligned(4)));
+static uint8_t draw_buffer_b[sizeof(draw_buffer_a)] __attribute__((aligned(4)));
 
 /* Display handle cho callback DMA (chỉ set trước khi flush đầu tiên). */
 static lv_display_t *s_lvgl_display = NULL;
 
-/* Single draw buffer: LVGL waits for the previous DMA before the next flush. */
+/* LVGL waits for the previous transfer before submitting the next flush. */
 static QueueHandle_t dma_end_times;
 static int64_t refresh_start_us;
 static int32_t next_fullscreen_y;
 static bool first_strip;
 static struct {
     int64_t refresh_start_us;
+    int64_t first_flush_us;
     int64_t flush_start_us;
     int64_t flush_total_us;
+    uint32_t pixels;
+    unsigned strips;
+    bool last_strip;
     bool completes_fullscreen;
 } bench;
 
@@ -52,12 +54,23 @@ static void benchmark_collect(void)
     if (xQueueReceive(dma_end_times, &end_us, 0) != pdTRUE) return;
 
     bench.flush_total_us += end_us - bench.flush_start_us;
-    if (bench.completes_fullscreen) {
-        const int64_t elapsed_us = end_us - bench.refresh_start_us;
-        ESP_LOGI("LCD_BENCH", "%dx%d full redraw: %.2f ms, %.2f equivalent FPS, flush %.2f ms",
-                 (int)lcd.width, (int)lcd.height, elapsed_us / 1000.0,
-                 1000000.0 / elapsed_us, bench.flush_total_us / 1000.0);
+    if (!bench.last_strip) return;
+
+#if !CONFIG_DESKMOO_LOG_ALL_PARTIAL_REDRAWS
+    /* Limit UART traffic while animations are running. Always report full redraws. */
+    static int64_t last_partial_log_us;
+    if (!bench.completes_fullscreen) {
+        if (end_us - last_partial_log_us < 1000000) return;
+        last_partial_log_us = end_us;
     }
+#endif
+
+    const int64_t elapsed_us = end_us - bench.refresh_start_us;
+    const int64_t gap_us = end_us - bench.first_flush_us - bench.flush_total_us;
+    ESP_LOGI("LCD_BENCH", "%dx%d %s redraw: %.2f ms, %.2f equivalent FPS, flush %.2f ms, %u px, %u strips, gap %.2f ms",
+             (int)lcd.width, (int)lcd.height, bench.completes_fullscreen ? "full" : "partial",
+             elapsed_us / 1000.0, 1000000.0 / elapsed_us, bench.flush_total_us / 1000.0,
+             (unsigned)bench.pixels, bench.strips, gap_us / 1000.0);
 }
 
 /**
@@ -94,9 +107,11 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     const int32_t width = area->x2 - area->x1 + 1;
     const int32_t height = area->y2 - area->y1 + 1;
     benchmark_collect();
+    const int64_t flush_start_us = esp_timer_get_time();
     if (first_strip) {
+        memset(&bench, 0, sizeof(bench));
         bench.refresh_start_us = refresh_start_us;
-        bench.flush_total_us = 0;
+        bench.first_flush_us = flush_start_us;
         first_strip = false;
     }
     if (area->x1 == 0 && width == lcd->width && area->y1 == next_fullscreen_y) {
@@ -104,35 +119,28 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     } else {
         next_fullscreen_y = -1;
     }
-    bench.completes_fullscreen = next_fullscreen_y == lcd->height && lv_display_flush_is_last(display);
-    bench.flush_start_us = esp_timer_get_time();
+    bench.last_strip = lv_display_flush_is_last(display);
+    bench.completes_fullscreen = next_fullscreen_y == lcd->height;
+    bench.pixels += width * height;
+    bench.strips++;
+    bench.flush_start_us = flush_start_us;
     /*
      * ILI9488 qua SPI chỉ hỗ trợ RGB666 3 byte/pixel (KHÔNG có RGB565).
-     * LVGL render ra RGB888 3 byte/pixel với thứ tự byte trong RAM là [B, G, R],
-     * trong khi wire ILI9488 cần [R, G, B] (MADCTL BGR bit = 1, như config cũ
-     * đã chạy đúng của project) → chỉ hoán vị byte B↔R, KHÔNG cần vòng convert
-     * 565→666 như trước.
+     * MADCTL chọn thứ tự màu phù hợp với buffer [B,G,R] của LVGL.
      *
      * Stride: LVGL có thể chèn padding giữa các hàng. Khi stride != width*3,
-     * gói dữ liệu vào buffer liền kề trước khi gửi DMA.
+     * dồn các hàng ngay trong buffer đang flush trước khi gửi DMA.
      */
     const uint32_t stride = lv_draw_buf_width_to_stride(width, LV_COLOR_FORMAT_RGB888);
-    uint8_t *src = px_map;
+    const uint32_t row_bytes = (uint32_t)width * 3;
 
-    if (stride != (uint32_t)width * 3) {
-        for (int32_t y = 0; y < height; y++) {
-            memcpy(flush_pack_buf + y * width * 3, px_map + y * stride, width * 3);
+    if (stride != row_bytes) {
+        for (int32_t y = 1; y < height; y++) {
+            memmove(px_map + y * row_bytes, px_map + y * stride, row_bytes);
         }
-        src = flush_pack_buf;
     }
 
-    /* [B,G,R] (LVGL RGB888) → [R,G,B] (wire ILI9488): đổi chỗ byte 0 và byte 2 */
-    const uint32_t n = (uint32_t)width * height * 3;
-    for (uint32_t i = 0; i < n; i += 3) {
-        uint8_t tmp = src[i];
-        src[i] = src[i + 2];
-        src[i + 2] = tmp;
-    }
+    const uint32_t n = row_bytes * height;
 
     /* CASET + RASET. RAMWR (0x2C) do esp_lcd_panel_io_tx_color() tự gửi. */
     lcd_set_address_window(lcd, area->x1, area->y1, area->x2, area->y2);
@@ -140,17 +148,17 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     /* Queue DMA bất đồng bộ — trả về ngay, CPU tự do render vùng kế tiếp.
        KHÔNG gọi lv_display_flush_ready() ở đây: callback DMA
        (s_color_trans_done_cb) sẽ gọi khi SPI truyền xong. */
-    ESP_ERROR_CHECK(esp_lcd_panel_io_tx_color(lcd->io, 0x2C, src, n));
+    ESP_ERROR_CHECK(esp_lcd_panel_io_tx_color(lcd->io, 0x2C, px_map, n));
 }
 
 lv_display_t *deskmoo_lvgl_display_init(lcd_t *lcd)
 {
     lv_display_t *display = lv_display_create(lcd->width, lcd->height);
     configASSERT(display != NULL);
-    /* LVGL render RGB888 (3 byte/pixel) — đổi chỗ byte B↔R trong flush rồi gửi
-       thẳng qua DMA cho ILI9488 RGB666, không cần vòng convert 565→666. */
+    /* Send the LVGL RGB888 buffer directly to the panel. */
     lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB888);
-    lv_display_set_buffers(display, draw_buffer, NULL, sizeof(draw_buffer), LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_buffers(display, draw_buffer_a, draw_buffer_b, sizeof(draw_buffer_a),
+                           LV_DISPLAY_RENDER_MODE_PARTIAL);
 
     /* Callback dùng dòng này để lấy lại con trỏ LCD. */
     lv_display_set_user_data(display, lcd);

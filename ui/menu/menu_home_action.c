@@ -15,9 +15,9 @@
 
 static const char *TAG = "HOME_ACT";
 
-enum 
-{
-    SESSION_MS = 1 * 5 * 1000
+enum {
+    SESSION_MS = 1 * 5 * 1000,
+    COMPLETION_VISIBLE_MS = 7000
 };
 
 typedef struct {
@@ -44,27 +44,20 @@ static lv_timer_t *completion_timer;
 /* ═══════════════════════════════════════════════════════════════════
  *  TRANSITION / VIEW of HOME branch
  * ═══════════════════════════════════════════════════════════════════ */
-static void hide_completion(void)
+static void hide_completion(lv_timer_t *timer)
 {
-    if (completion_timer != NULL) {
-        lv_timer_delete(completion_timer);
-        completion_timer = NULL;
-    }
+    if (timer == NULL) return;
 
+    lv_timer_delete(timer);
+    completion_timer = NULL;
     lv_subject_set_int(subject_focus_complete, 0);
-}
-
-static void completion_timeout(lv_timer_t *timer)
-{
-    (void)timer;
-    hide_completion();
 }
 
 static void show_completion(void)
 {
     if (completion_timer != NULL) return;
 
-    completion_timer = lv_timer_create(completion_timeout, 7000, NULL);
+    completion_timer = lv_timer_create(hide_completion, COMPLETION_VISIBLE_MS, NULL);
     if (completion_timer == NULL) return;
 
     lv_subject_set_int(subject_focus_complete, 1);
@@ -233,6 +226,7 @@ esp_err_t home_action_init(void)
 
 void home_action_deinit(void)
 {
+    hide_completion(completion_timer);
     if (session.timer != NULL) {
         lv_timer_delete(session.timer);
         session.timer = NULL;

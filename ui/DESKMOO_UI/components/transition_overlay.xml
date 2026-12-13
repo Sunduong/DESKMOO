@@ -5,53 +5,64 @@
 	<animations>
 		<timeline name="timeline_dim">
 			<animation
-				target="shade_top"
-				prop="bg_opa"
-				start="0"
-				end="200"
+				target="banner_left"
+				prop="translate_x"
+				start="-40"
+				end="0"
 				delay="0"
-				duration="1"
+				duration="480"
+				easing="ease_out"
 			/>
 
 			<animation
-				target="shade_bottom"
-				prop="bg_opa"
-				start="0"
-				end="200"
+				target="banner_right"
+				prop="translate_x"
+				start="150"
+				end="0"
 				delay="0"
-				duration="1"
-			/>
-
-			<animation
-				target="banner_content"
-				prop="opa"
-				start="0"
-				end="255"
-				delay="500"
-				duration="1"
+				duration="480"
+				easing="ease_out"
 			/>
 			<animation
 				target="completion_icon"
 				prop="opa"
 				start="0"
 				end="255"
-				delay="800"
+				delay="400"
 				duration="1"
 			/>
+			<animation
+				target="complete_title"
+				prop="transform_scale_x"
+				start="320"
+				end="256"
+				delay="180"
+				duration="240"
+			/>
+
+			<animation
+				target="complete_title"
+				prop="transform_scale_y"
+				start="320"
+				end="256"
+				delay="180"
+				duration="240"
+			/>
+
 			<animation
 				target="complete_title"
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="1500"
-				duration="1"
+				delay="180"
+				duration="160"
 			/>
 			<animation
 				target="focus"
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="1000"
+				delay="180"
 				duration="1"
 			/>
 			<animation
@@ -59,17 +70,18 @@
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="2000"
+				delay="480"
 				duration="1"
 			/>
 		</timeline>
 	</animations>
 
 	<styles>
+		<!-- The overlay reveals both shades at once. Keep them out of the per-frame timeline. -->
 		<style
 			name="style_shade"
 			bg_color="0x000000"
-			bg_opa="0"
+			bg_opa="200"
 			border_width="0"
 			radius="0"
 			pad_all="0"
@@ -116,12 +128,25 @@
 			clickable="false"
 			scrollable="false"
 			style_bg_opa="0"
-			style_opa="0"
 			style_border_width="0"
 			style_radius="0"
 			style_pad_all="0"
 		>
-			<lv_image src="{banner_src}" align="center" clickable="false" />
+			<lv_image
+				name="banner_left"
+				src="focus_banner_left"
+				align="left_mid"
+				style_translate_x="-40"
+				clickable="false"
+			/>
+
+			<lv_image
+				name="banner_right"
+				src="focus_banner_right"
+				align="right_mid"
+				style_translate_x="150"
+				clickable="false"
+			/>
 
 			<lv_label
 				name="focus"
@@ -132,7 +157,6 @@
 				style_text_color="0xffffff"
 				style_text_opa="0"
 			/>
-
 			<lv_label
 				name="complete_title"
 				text="COMPLETE"
@@ -152,6 +176,8 @@
 				style_text_font="latin_font_small_monospaced"
 				style_text_color="0xffffff"
 				style_text_opa="0"
+				style_transform_pivot_x="50%"
+				style_transform_pivot_y="50%"
 			/>
 		</lv_obj>
 

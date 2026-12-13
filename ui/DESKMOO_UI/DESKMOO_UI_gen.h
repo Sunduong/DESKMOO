@@ -158,6 +158,8 @@ extern const void * pause_highlight;
 extern const void * reset;
 extern const void * reset_highlight;
 extern const void * transition_focus_complete_banner;
+extern const void * focus_banner_left;
+extern const void * focus_banner_right;
 extern const void * tomato_completed;
 
 /*----------------

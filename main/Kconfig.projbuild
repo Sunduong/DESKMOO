@@ -47,3 +47,13 @@ menu "Example Configuration"
             Define the blinking period in milliseconds.
 
 endmenu
+
+menu "Deskmoo display"
+    config DESKMOO_LOG_ALL_PARTIAL_REDRAWS
+        bool "Log every partial LCD redraw"
+        default n
+        help
+            Report every partial refresh to LCD_BENCH. By default, only one
+            partial refresh per second is logged to limit UART overhead.
+            Full redraws are always logged.
+endmenu

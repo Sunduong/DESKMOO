@@ -57,7 +57,7 @@ lv_obj_t * transition_overlay_create(lv_obj_t * parent, const void * banner_src)
         lv_style_init(&style_shade);
 
         lv_style_set_bg_color(&style_shade, lv_color_hex(0x000000));
-        lv_style_set_bg_opa(&style_shade, 0);
+        lv_style_set_bg_opa(&style_shade, 200);
         lv_style_set_border_width(&style_shade, 0);
         lv_style_set_radius(&style_shade, 0);
         lv_style_set_pad_all(&style_shade, 0);
@@ -112,14 +112,22 @@ lv_obj_t * transition_overlay_create(lv_obj_t * parent, const void * banner_src)
         lv_obj_set_clickable(banner_content, false);
         lv_obj_set_scrollable(banner_content, false);
         lv_obj_set_style_bg_opa(banner_content, 0, 0);
-        lv_obj_set_style_opa(banner_content, 0, 0);
         lv_obj_set_style_border_width(banner_content, 0, 0);
         lv_obj_set_style_radius(banner_content, 0, 0);
         lv_obj_set_style_pad_all(banner_content, 0, 0);
-        lv_obj_t * lv_image_0 = lv_image_create(banner_content);
-        lv_image_set_src(lv_image_0, banner_src);
-        lv_obj_set_align(lv_image_0, LV_ALIGN_CENTER);
-        lv_obj_set_clickable(lv_image_0, false);
+        lv_obj_t * banner_left = lv_image_create(banner_content);
+        lv_obj_set_name(banner_left, "banner_left");
+        lv_image_set_src(banner_left, focus_banner_left);
+        lv_obj_set_align(banner_left, LV_ALIGN_LEFT_MID);
+        lv_obj_set_style_translate_x(banner_left, -40, 0);
+        lv_obj_set_clickable(banner_left, false);
+
+        lv_obj_t * banner_right = lv_image_create(banner_content);
+        lv_obj_set_name(banner_right, "banner_right");
+        lv_image_set_src(banner_right, focus_banner_right);
+        lv_obj_set_align(banner_right, LV_ALIGN_RIGHT_MID);
+        lv_obj_set_style_translate_x(banner_right, 150, 0);
+        lv_obj_set_clickable(banner_right, false);
 
         lv_obj_t * focus = lv_label_create(banner_content);
         lv_obj_set_name(focus, "focus");
@@ -149,6 +157,8 @@ lv_obj_t * transition_overlay_create(lv_obj_t * parent, const void * banner_src)
         lv_obj_set_style_text_font(session, latin_font_small_monospaced, 0);
         lv_obj_set_style_text_color(session, lv_color_hex(0xffffff), 0);
         lv_obj_set_style_text_opa(session, 0, 0);
+        lv_obj_set_style_transform_pivot_x(session, lv_pct(50), 0);
+        lv_obj_set_style_transform_pivot_y(session, lv_pct(50), 0);
 
         lv_obj_t * shade_bottom = lv_obj_create(lv_obj_0);
         lv_obj_set_name(shade_bottom, "shade_bottom");
@@ -219,32 +229,25 @@ static lv_anim_timeline_t * timeline_timeline_dim_create(lv_obj_t * obj)
     lv_anim_t a;
     uint32_t selector_and_prop;
 
-    selector_and_prop = ((LV_STYLE_BG_OPA & 0xff) << 24) | 0;
+    selector_and_prop = ((LV_STYLE_TRANSLATE_X & 0xff) << 24) | 0;
     lv_anim_init(&a);
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
-    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "shade_top"));
-    lv_anim_set_values(&a, 0, 200);
-    lv_anim_set_duration(&a, 1);
+    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "banner_left"));
+    lv_anim_set_values(&a, -40, 0);
+    lv_anim_set_duration(&a, 480);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
     lv_anim_timeline_add(at, 0, &a);
 
-    selector_and_prop = ((LV_STYLE_BG_OPA & 0xff) << 24) | 0;
+    selector_and_prop = ((LV_STYLE_TRANSLATE_X & 0xff) << 24) | 0;
     lv_anim_init(&a);
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
-    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "shade_bottom"));
-    lv_anim_set_values(&a, 0, 200);
-    lv_anim_set_duration(&a, 1);
+    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "banner_right"));
+    lv_anim_set_values(&a, 150, 0);
+    lv_anim_set_duration(&a, 480);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
     lv_anim_timeline_add(at, 0, &a);
-
-    selector_and_prop = ((LV_STYLE_OPA & 0xff) << 24) | 0;
-    lv_anim_init(&a);
-    lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
-    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "banner_content"));
-    lv_anim_set_values(&a, 0, 255);
-    lv_anim_set_duration(&a, 1);
-    lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 500, &a);
 
     selector_and_prop = ((LV_STYLE_OPA & 0xff) << 24) | 0;
     lv_anim_init(&a);
@@ -253,16 +256,34 @@ static lv_anim_timeline_t * timeline_timeline_dim_create(lv_obj_t * obj)
     lv_anim_set_values(&a, 0, 255);
     lv_anim_set_duration(&a, 1);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 800, &a);
+    lv_anim_timeline_add(at, 400, &a);
+
+    selector_and_prop = ((LV_STYLE_TRANSFORM_SCALE_X & 0xff) << 24) | 0;
+    lv_anim_init(&a);
+    lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
+    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "complete_title"));
+    lv_anim_set_values(&a, 320, 256);
+    lv_anim_set_duration(&a, 240);
+    lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_timeline_add(at, 180, &a);
+
+    selector_and_prop = ((LV_STYLE_TRANSFORM_SCALE_Y & 0xff) << 24) | 0;
+    lv_anim_init(&a);
+    lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
+    lv_anim_set_var(&a, lv_obj_find_by_name(obj, "complete_title"));
+    lv_anim_set_values(&a, 320, 256);
+    lv_anim_set_duration(&a, 240);
+    lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_timeline_add(at, 180, &a);
 
     selector_and_prop = ((LV_STYLE_TEXT_OPA & 0xff) << 24) | 0;
     lv_anim_init(&a);
     lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
     lv_anim_set_var(&a, lv_obj_find_by_name(obj, "complete_title"));
     lv_anim_set_values(&a, 0, 255);
-    lv_anim_set_duration(&a, 1);
+    lv_anim_set_duration(&a, 160);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 1500, &a);
+    lv_anim_timeline_add(at, 180, &a);
 
     selector_and_prop = ((LV_STYLE_TEXT_OPA & 0xff) << 24) | 0;
     lv_anim_init(&a);
@@ -271,7 +292,7 @@ static lv_anim_timeline_t * timeline_timeline_dim_create(lv_obj_t * obj)
     lv_anim_set_values(&a, 0, 255);
     lv_anim_set_duration(&a, 1);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 1000, &a);
+    lv_anim_timeline_add(at, 180, &a);
 
     selector_and_prop = ((LV_STYLE_TEXT_OPA & 0xff) << 24) | 0;
     lv_anim_init(&a);
@@ -280,7 +301,7 @@ static lv_anim_timeline_t * timeline_timeline_dim_create(lv_obj_t * obj)
     lv_anim_set_values(&a, 0, 255);
     lv_anim_set_duration(&a, 1);
     lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
-    lv_anim_timeline_add(at, 2000, &a);
+    lv_anim_timeline_add(at, 480, &a);
 
     return at;
 }

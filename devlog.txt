@@ -8,3 +8,22 @@ I (1322) main_task: Returned from app_main()
 I (7332) LCD_BENCH: 480x320 full redraw: 287.33 ms, 3.48 equivalent FPS, flush 128.03 ms				--> Home screen
 I (17222) LCD_BENCH: 480x320 full redraw: 353.34 ms, 2.83 equivalent FPS, flush 128.30 ms				--> Full transition "Focus Complete"
 I (24222) LCD_BENCH: 480x320 full redraw: 343.34 ms, 2.91 equivalent FPS, flush 128.03 ms				--> Home screen
+
+
+Optimize 1st:
+I (1092) APP_MAIN: KY-040 Encoder initialized!
+I (1302) main_task: Returned from app_main()
+I (1312) LCD_BENCH: 480x320 full redraw: 143.21 ms, 6.98 equivalent FPS, flush 108.78 ms
+I (13022) LCD_BENCH: 480x320 full redraw: 295.43 ms, 3.38 equivalent FPS, flush 109.05 ms
+I (21542) LCD_BENCH: 480x320 full redraw: 360.27 ms, 2.78 equivalent FPS, flush 109.20 ms
+I (28532) LCD_BENCH: 480x320 full redraw: 350.72 ms, 2.85 equivalent FPS, flush 109.33 ms
+
+Optimize 2nd:
+đây là kết quả sau khi tối ưu
+I (1081) ENCODER_DRIVER: Edges/detent=2, SW debounce=30 ms\
+I (1091) APP_MAIN: KY-040 Encoder initialized!\
+I (1271) main_task: Returned from app_main()\
+I (1281) LCD_BENCH: 480x320 full redraw: 116.33 ms, 8.60 equivalent FPS, flush 110.06 ms\
+I (13571) LCD_BENCH: 480x320 full redraw: 209.91 ms, 4.76 equivalent FPS, flush 110.51 ms\
+I (22021) LCD_BENCH: 480x320 full redraw: 272.82 ms, 3.67 equivalent FPS, flush 110.48 ms\
+I (29021) LCD_BENCH: 480x320 full redraw: 263.79 ms, 3.79 equivalent FPS, flush 110.64 ms

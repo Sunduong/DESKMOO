@@ -20,13 +20,12 @@ static void lcd_tx(lcd_t *lcd, uint8_t cmd, const void *params, size_t len)
     ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(lcd->io, cmd, params, len));
 }
 
-/* RGB888 (0xRRGGBB) → 3 byte RGB666 trên wire ILI9488: byte1=R, byte2=G, byte3=B.
- * Panel lấy 6 bit cao của mỗi byte (2 bit thấp mỗi byte là don't-care). */
-static inline void lcd_rgb888_to_rgb666_be(uint32_t color, uint8_t *out)
+/* MADCTL accepts LVGL's native B, G, R byte order. RGB666 uses the top six bits. */
+static inline void lcd_pack_color(uint32_t color, uint8_t *out)
 {
-    out[0] = (color >> 16) & 0xFC; // R (6 bit cao)
-    out[1] = (color >> 8) & 0xFC;  // G (6 bit cao)
-    out[2] = color & 0xFC;         // B (6 bit cao)
+    out[0] = color & 0xFC;
+    out[1] = (color >> 8) & 0xFC;
+    out[2] = (color >> 16) & 0xFC;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -37,7 +36,7 @@ static inline void lcd_rgb888_to_rgb666_be(uint32_t color, uint8_t *out)
 │ INITIALIZATION FLOW │
 ├─────────────────────────────────────────────────────────────────┤
 │ 1. HARDWARE RESET (RST pin) → 2. SWRESET (0x01) → 3. SLPOUT (0x11)
-│ → 4. COLMOD 0x55 (RGB565) → 5. MADCTL (0x36) → 6. NORON (0x13)
+│ → 4. COLMOD 0x66 (RGB666) → 5. MADCTL (0x36) → 6. NORON (0x13)
 │ → 7. DISPON (0x29)
 └─────────────────────────────────────────────────────────────────┘
 */
@@ -52,6 +51,7 @@ esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
     lcd->width = LCD_WIDTH;
     lcd->height = LCD_HEIGHT;
     lcd->rotation = 0;
+    lcd->column_range_valid = false;
 
     ESP_LOGI(TAG, "Initializing LCD...");
 
@@ -103,7 +103,7 @@ esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
     ESP_LOGI(TAG, "LCD color mode set to RGB666 (ILI9488 SPI)...");
 
     // Rotation mặc định (portrait)
-    uint8_t madctl = 0x48;
+    uint8_t madctl = 0x40;
     lcd_tx(lcd, 0x36, &madctl, 1); // MADCTL
     ESP_LOGI(TAG, "LCD rotation set to portrait...");
 
@@ -128,35 +128,13 @@ void lcd_set_rotation(lcd_t *lcd, uint8_t rotation)
     if (lcd == NULL) return;
     lcd->rotation = rotation % 4;
 
-    uint8_t madctl = 0;
-    switch (lcd->rotation) {
-        /* Bit BGR (0x08) luôn set: wire gửi [R8,G8,B8] (đã kiểm chứng qua
-           TFT_eSPI + config cũ của project). KHÔNG set bit này → red/blue bị đảo. */
-        case 0: // Portrait
-            madctl = 0x08;
-            lcd->width = LCD_WIDTH;
-            lcd->height = LCD_HEIGHT;
-            break;
-        case 1: // Landscape (Rotate 90° CW-clockwise)
-            madctl = 0xE8; // MY | MX | MV | BGR
-            lcd->width = LCD_HEIGHT;
-            lcd->height = LCD_WIDTH;
-            break;
-        case 2: // Portrait (Rotate 180° CW-clockwise)
-            madctl = 0xC8; // MY | MX | BGR
-            lcd->width = LCD_WIDTH;
-            lcd->height = LCD_HEIGHT;
-            break;
-        case 3: // Landscape (Rotate 270° CW-clockwise)
-            madctl = 0xA8; // MY | MV | BGR
-            lcd->width = LCD_HEIGHT;
-            lcd->height = LCD_WIDTH;
-            break;
-        default:
-            madctl = 0x08;
-            lcd->width = LCD_WIDTH;
-            lcd->height = LCD_HEIGHT;
-    }
+    /* MX/MY/MV select the orientation. Keep the color-order bit clear in all four. */
+    static const uint8_t orientation[] = {0x00, 0xE0, 0xC0, 0xA0};
+    uint8_t madctl = orientation[lcd->rotation];
+    bool landscape = lcd->rotation & 1;
+    lcd->width = landscape ? LCD_HEIGHT : LCD_WIDTH;
+    lcd->height = landscape ? LCD_WIDTH : LCD_HEIGHT;
+    lcd->column_range_valid = false;
     lcd_tx(lcd, 0x36, &madctl, 1); // MADCTL
 }
 
@@ -167,14 +145,13 @@ void lcd_set_address_window(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, u
 {
     if (lcd == NULL) return;
 
-    // CASET: Set column range (X coordinates)
-    uint8_t col[4] = {
-        (x1 >> 8) & 0xFF,   // Start column - High byte
-        x1 & 0xFF,          // Start column - Low byte
-        (x2 >> 8) & 0xFF,   // End column - High byte
-        x2 & 0xFF,          // End column - Low byte
-    };
-    lcd_tx(lcd, 0x2A, col, 4); // CASET
+    if (!lcd->column_range_valid || lcd->column_start != x1 || lcd->column_end != x2) {
+        uint8_t col[4] = {x1 >> 8, x1 & 0xFF, x2 >> 8, x2 & 0xFF};
+        lcd_tx(lcd, 0x2A, col, sizeof(col));
+        lcd->column_start = x1;
+        lcd->column_end = x2;
+        lcd->column_range_valid = true;
+    }
 
     // RASET: Set row range (Y coordinates)
     uint8_t row[4] = {
@@ -199,9 +176,9 @@ void lcd_fill_rect(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y
     uint16_t width = x2 - x1 + 1;
     if (width == 0) return;
 
-    /* RGB888 → 3 byte RGB666 [R,G,B], fill sẵn cả hàng vào line buffer */
+    /* Fill one row in panel byte order. */
     uint8_t px[3];
-    lcd_rgb888_to_rgb666_be(color, px);
+    lcd_pack_color(color, px);
     for (uint16_t i = 0; i < width; i++) {
         s_line_buf[i * 3 + 0] = px[0];
         s_line_buf[i * 3 + 1] = px[1];
@@ -226,7 +203,7 @@ void lcd_draw_pixel(lcd_t *lcd, uint16_t x, uint16_t y, uint32_t color)
     if (lcd == NULL) return;
 
     uint8_t px[3];
-    lcd_rgb888_to_rgb666_be(color, px);
+    lcd_pack_color(color, px);
     lcd_set_address_window(lcd, x, y, x, y);
     lcd_tx(lcd, 0x2C, px, 3); // RAMWR + 3 bytes RGB666
 }
@@ -264,14 +241,22 @@ void lcd_draw_rect(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y
  */
 void lcd_draw_bitmap(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, const uint8_t *data)
 {
-    if (lcd == NULL || data == NULL) return;
+    if (lcd == NULL || data == NULL || x1 > x2 || y1 > y2 ||
+        x2 >= lcd->width || y2 >= lcd->height) return;
 
     uint16_t width = x2 - x1 + 1;
     uint16_t height = y2 - y1 + 1;
 
     /* Ghi theo hàng: window 1 hàng + RAMWR + data (polling, hàm tiện ích) */
     for (uint16_t y = 0; y < height; y++) {
+        /* The public bitmap format is RGB. Stage this helper's row in panel order. */
+        const uint8_t *row = data + (size_t)y * width * 3;
+        for (size_t i = 0; i < (size_t)width * 3; i += 3) {
+            s_line_buf[i] = row[i + 2];
+            s_line_buf[i + 1] = row[i + 1];
+            s_line_buf[i + 2] = row[i];
+        }
         lcd_set_address_window(lcd, x1, y1 + y, x2, y1 + y);
-        lcd_tx(lcd, 0x2C, data + (uint32_t)y * width * 3, width * 3);
+        lcd_tx(lcd, 0x2C, s_line_buf, width * 3);
     }
 }

@@ -20,7 +20,7 @@
 		<data
 			name="home_background"
 			src_path="images/background/home_background.png"
-			color_format="rgb565"
+			color_format="rgb888"
 		/>
 
 		<data
@@ -316,7 +316,16 @@
 			src_path="images/transition/focus_complete_banner.png"
 			color_format="i4"
 		/>
-
+		<data
+			name="focus_banner_left"
+			src_path="images/transition/focus_banner_left.png"
+			color_format="i4"
+		/>
+		<data
+			name="focus_banner_right"
+			src_path="images/transition/focus_banner_right.png"
+			color_format="i4"
+		/>
 		<data
 			name="tomato_completed"
 			src_path="images/transition/tomato_completed.png"

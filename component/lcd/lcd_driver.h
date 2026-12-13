@@ -2,6 +2,7 @@
 #define LCD_DRIVER_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
@@ -31,6 +32,9 @@ typedef struct {
     uint16_t width;               // Display width (theo rotation hiện tại)
     uint16_t height;              // Display height (theo rotation hiện tại)
     uint8_t rotation;             // Display rotation (0-3)
+    bool column_range_valid;
+    uint16_t column_start;
+    uint16_t column_end;
 } lcd_t;
 
 /**
