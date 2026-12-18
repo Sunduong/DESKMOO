@@ -7,20 +7,20 @@
 			<animation
 				target="banner_left"
 				prop="translate_x"
-				start="-40"
+				start="-320"
 				end="0"
-				delay="0"
-				duration="480"
+				delay="500"
+				duration="800"
 				easing="ease_out"
 			/>
 
 			<animation
 				target="banner_right"
 				prop="translate_x"
-				start="150"
+				start="320"
 				end="0"
-				delay="0"
-				duration="480"
+				delay="500"
+				duration="800"
 				easing="ease_out"
 			/>
 			<animation
@@ -28,25 +28,25 @@
 				prop="opa"
 				start="0"
 				end="255"
-				delay="400"
+				delay="1500"
 				duration="1"
 			/>
 			<animation
 				target="complete_title"
 				prop="transform_scale_x"
-				start="320"
+				start="640"
 				end="256"
-				delay="180"
-				duration="240"
+				delay="1500"
+				duration="500"
 			/>
 
 			<animation
 				target="complete_title"
 				prop="transform_scale_y"
-				start="320"
+				start="640"
 				end="256"
-				delay="180"
-				duration="240"
+				delay="1500"
+				duration="500"
 			/>
 
 			<animation
@@ -54,15 +54,15 @@
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="180"
-				duration="160"
+				delay="1500"
+				duration="300"
 			/>
 			<animation
 				target="focus"
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="180"
+				delay="1500"
 				duration="1"
 			/>
 			<animation
@@ -70,14 +70,14 @@
 				prop="text_opa"
 				start="0"
 				end="255"
-				delay="480"
+				delay="1500"
 				duration="1"
 			/>
 		</timeline>
 	</animations>
 
 	<styles>
-		<!-- The overlay reveals both shades at once. Keep them out of the per-frame timeline. -->
+		<!-- Keep the room dimmed while the foreground changes. -->
 		<style
 			name="style_shade"
 			bg_color="0x000000"
@@ -86,6 +86,20 @@
 			radius="0"
 			pad_all="0"
 		/>
+		<style name="style_content" bg_opa="0" border_width="0" radius="0" pad_all="0" />
+		<style
+			name="style_choice"
+			width="150"
+			height="150"
+			bg_opa="0"
+			border_width="0"
+			shadow_width="0"
+			outline_width="0"
+			radius="0"
+			pad_all="0"
+			text_font="deskmoo_font_pico8_large"
+			text_color="0xffffff"
+		/>
 	</styles>
 
 	<view
@@ -93,50 +107,32 @@
 		width="100%"
 		height="100%"
 		align="center"
-		flex_flow="column"
 		clickable="false"
 		scrollable="false"
-		style_bg_opa="0"
-		style_border_width="0"
-		style_radius="0"
-		style_pad_all="0"
-		style_pad_row="0"
 	>
+		<style name="style_shade" />
 		<lv_obj
-			name="shade_top"
+			name="completion_content"
 			width="100%"
-			height="0"
-			flex_grow="1"
+			height="100%"
+			align="center"
 			clickable="false"
 			scrollable="false"
 		>
-			<style name="style_shade" />
+			<style name="style_content" />
 			<lv_image
 				name="completion_icon"
 				src="tomato_completed"
 				align="center"
+				y="-118"
 				style_opa="0"
 				clickable="false"
 			/>
-		</lv_obj>
-
-		<lv_obj
-			name="banner_content"
-			width="100%"
-			height="150"
-			align="center"
-			clickable="false"
-			scrollable="false"
-			style_bg_opa="0"
-			style_border_width="0"
-			style_radius="0"
-			style_pad_all="0"
-		>
 			<lv_image
 				name="banner_left"
 				src="focus_banner_left"
 				align="left_mid"
-				style_translate_x="-40"
+				style_translate_x="-320"
 				clickable="false"
 			/>
 
@@ -144,7 +140,7 @@
 				name="banner_right"
 				src="focus_banner_right"
 				align="right_mid"
-				style_translate_x="150"
+				style_translate_x="320"
 				clickable="false"
 			/>
 
@@ -182,22 +178,40 @@
 		</lv_obj>
 
 		<lv_obj
-			name="shade_bottom"
+			name="selection_content"
 			width="100%"
-			height="0"
-			flex_grow="1"
+			height="100%"
+			align="center"
+			hidden="true"
 			clickable="false"
 			scrollable="false"
 		>
-			<style name="style_shade" />
-			<lv_label
-				name=""
-				text="------  +1 SESSION ------"
+			<style name="style_content" />
+			<lv_button
+				name="btn_transition_stretch"
 				align="center"
-				y="50"
+				x="-83"
+				style_bg_image_src="stretch_box_transition"
+			>
+				<style name="style_choice" />
+				<lv_label text="STRETCH" align="center" y="50" />
+			</lv_button>
+			<lv_button
+				name="btn_transition_relax"
+				align="center"
+				x="83"
+				style_bg_image_src="relax_box_transition"
+			>
+				<style name="style_choice" />
+				<lv_label text="RELAX" align="center" y="50" />
+			</lv_button>
+			<lv_label
+				name="label_auto_relax"
+				text="Auto-relax in 7s"
+				align="top_mid"
+				y="251"
 				style_text_font="latin_font_small_monospaced"
 				style_text_color="0xffffff"
-				style_text_opa="0"
 			/>
 		</lv_obj>
 	</view>

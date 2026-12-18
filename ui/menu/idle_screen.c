@@ -12,6 +12,11 @@ lv_obj_t *idle_screen_create(void)
 
     /* Đặt giờ tạm: nguồn giờ thật sẽ nạp qua idle_screen_set_time(). */
     clock_label = lv_label_create(scr);
+    if (clock_label == NULL) {
+        lv_obj_delete(scr);
+        return NULL;
+    }
+    lv_obj_null_on_delete(&clock_label);
     lv_label_set_text(clock_label, "00:00");
     lv_obj_center(clock_label); 
 

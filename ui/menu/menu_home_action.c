@@ -1,23 +1,16 @@
 /*
- * HOME branch action — HOME popup + phiên focus (POMODORO).
- *
- * Toàn bộ widget/state của nhánh HOME của menutree gom về đây. Core
- * (menu_action.c) chỉ biết module này qua home_action_init/deinit và
- * các view đăng ký bằng menu_register_view().
+ * Nhánh HOME quản lý popup và đồng hồ Focus. Khi hết giờ trên màn Focus,
+ * menu_break_action.c tiếp nhận luồng chọn giờ nghỉ.
  */
-
 #include "menu_internal.h"
 
-#include "esp_err.h"
 #include "esp_log.h"
-#include "lvgl.h"
-#include <stdint.h>
 
 static const char *TAG = "HOME_ACT";
 
 enum {
-    SESSION_MS = 1 * 5 * 1000,
-    COMPLETION_VISIBLE_MS = 7000
+    SESSION_MS = 5 * 1000,  /* Thời lượng demo hiện tại. */
+    COUNTDOWN_TICK_MS = 200,
 };
 
 typedef struct {
@@ -38,30 +31,6 @@ static void action_play(void);
 static void action_pause(void);
 static void action_reset(void);
 
-extern lv_subject_t *subject_focus_complete;
-static lv_timer_t *completion_timer;
-
-/* ═══════════════════════════════════════════════════════════════════
- *  TRANSITION / VIEW of HOME branch
- * ═══════════════════════════════════════════════════════════════════ */
-static void hide_completion(lv_timer_t *timer)
-{
-    if (timer == NULL) return;
-
-    lv_timer_delete(timer);
-    completion_timer = NULL;
-    lv_subject_set_int(subject_focus_complete, 0);
-}
-
-static void show_completion(void)
-{
-    if (completion_timer != NULL) return;
-
-    completion_timer = lv_timer_create(hide_completion, COMPLETION_VISIBLE_MS, NULL);
-    if (completion_timer == NULL) return;
-
-    lv_subject_set_int(subject_focus_complete, 1);
-}
 /* ═══════════════════════════════════════════════════════════════════
  *  ITEM TABLES + VIEW của nhánh HOME
  * ═══════════════════════════════════════════════════════════════════ */
@@ -121,6 +90,11 @@ static void display_time(uint32_t ms)
     }
 }
 
+static bool focus_view_active(void)
+{
+    return menu_current_level() == LEVEL_SUBINSUB && menu_current_ctx() == MENU_CTX_FOCUS;
+}
+
 static void set_running(bool running)
 {
     lv_obj_t *focused = menu_get_focused();
@@ -136,8 +110,9 @@ static void set_running(bool running)
     lv_obj_set_hidden(session.pause, !running);
 
     /* play/pause đổi ẩn/hiện — nạp lại group nếu đang ở màn focus. */
-    if (menu_current_level() == LEVEL_SUBINSUB && menu_current_ctx() == MENU_CTX_FOCUS) {
-        menu_enter_level(LEVEL_SUBINSUB, MENU_CTX_FOCUS);
+    if (focus_view_active()) 
+    {
+        menu_refresh_items();
         if (focused != NULL && focused != session.play && focused != session.pause) {
             lv_group_focus_obj(focused);
         }
@@ -152,10 +127,7 @@ static void countdown_tick(lv_timer_t *timer)
         session.remaining_ms = 0;
         set_running(false);
 
-        if (menu_current_level() == LEVEL_SUBINSUB && menu_current_ctx() == MENU_CTX_FOCUS) 
-        {
-            show_completion();
-        }
+        if (focus_view_active()) break_action_show();
     }
     display_time(ms);
 }
@@ -196,7 +168,7 @@ esp_err_t home_action_init(void)
     session.play = menu_widget("btn_focus_play");
     session.pause = menu_widget("btn_focus_pause");
     session.reset = menu_widget("btn_focus_reset");
-    if (session.play == NULL || session.pause == NULL || session.reset == NULL) 
+    if (session.play == NULL || session.pause == NULL || session.reset == NULL)
     {
         ESP_LOGE(TAG, "Missing focus control button");
         return ESP_ERR_NOT_FOUND;
@@ -212,7 +184,7 @@ esp_err_t home_action_init(void)
         }
     }
 
-    session.timer = lv_timer_create(countdown_tick, 200, NULL);
+    session.timer = lv_timer_create(countdown_tick, COUNTDOWN_TICK_MS, NULL); // countdown_tick is called every COUNTDOWN_TICK_MS ms
     if (session.timer == NULL) return ESP_ERR_NO_MEM;
     lv_timer_pause(session.timer);
     session.remaining_ms = SESSION_MS;
@@ -221,17 +193,14 @@ esp_err_t home_action_init(void)
     lv_obj_set_hidden(session.play, false);
     lv_obj_set_hidden(session.pause, true);
 
-    return ESP_OK;
+    return break_action_init();
 }
 
 void home_action_deinit(void)
 {
-    hide_completion(completion_timer);
+    break_action_deinit();
     if (session.timer != NULL) {
         lv_timer_delete(session.timer);
-        session.timer = NULL;
     }
-    session.play = NULL;
-    session.pause = NULL;
-    session.reset = NULL;
+    session = (focus_session_t){0};
 }

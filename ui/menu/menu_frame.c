@@ -7,7 +7,7 @@
  * (ENTER/BACK), còn "mục nào → đi đâu" nằm trong bảng item của view.
  *
  * File này KHÔNG chứa logic của màn hình cụ thể. Mỗi nhánh menutree có
- * một file action riêng (home_action.c, stats_action.c, settings_action.c)
+ * một file action riêng (menu_home_action.c, menu_break_action.c, ...)
  * tự đăng ký view qua menu_register_view() — thêm màn mới không sửa core.
  */
 
@@ -20,6 +20,7 @@
 #include "esp_log.h"
 #include "lvgl.h"
 #include <stdint.h>
+#include <string.h>
 
 static const char *TAG = "MENU";
 
@@ -44,9 +45,14 @@ static bool wake_click_pending;   /* nuốt input đầu tiên sau khi thức t�
 /* Registry view: các module action đăng ký theo (level, ctx). */
 static const level_view_t *views[LEVEL_STATE_NUM][MENU_CTX_NUM];
 
+static const level_view_t *current_view(void)
+{
+    return level_depth ? views[menu_current_level()][menu_current_ctx()] : NULL;
+}
+
 void menu_register_view(menu_level_t level, menu_ctx_t ctx, const level_view_t *view)
 {
-    if (level < LEVEL_STATE_NUM && ctx < MENU_CTX_NUM) {
+    if ((unsigned)level < LEVEL_STATE_NUM && (unsigned)ctx < MENU_CTX_NUM && view != NULL && (unsigned)view->screen < MENU_SCREEN_NUM) {
         views[level][ctx] = view;
     }
 }
@@ -75,8 +81,24 @@ lv_obj_t *menu_get_focused(void)
 /* ═══════════════════════════════════════════════════════════════════
  *  LEVEL ENGINE
  * ═══════════════════════════════════════════════════════════════════ */
-static void load_items_into_group(const level_view_t *view)
+/* Bỏ qua cả nút trong panel ẩn, kể cả khi LVGL chưa tính lại layout. */
+static bool item_is_hidden(lv_obj_t *item)
 {
+    for (lv_obj_t *obj = item; obj != NULL; obj = lv_obj_get_parent(obj)) {
+        if (lv_obj_is_hidden(obj)) return true;
+    }
+    return false;
+}
+
+void menu_refresh_items(void)
+{
+    const level_view_t *view = current_view();
+    if (view == NULL) return;
+
+    /* Không để lần nhả phím từ view trước kích hoạt nút vừa được focus. */
+    if (encoder != NULL && lv_indev_get_state(encoder) == LV_INDEV_STATE_PRESSED) {
+        lv_indev_wait_release(encoder);
+    }
     lv_group_remove_all_objs(group);
     lv_group_set_editing(group, false);
     if (view->items == NULL) return;
@@ -87,58 +109,51 @@ static void load_items_into_group(const level_view_t *view)
             ESP_LOGE(TAG, "Missing menu widget: %s", view->items[i].name);
             continue;
         }
-        if (lv_obj_is_hidden(obj)) continue;
+        if (item_is_hidden(obj)) continue;
         lv_group_add_obj(group, obj);
     }
 }
 
-void menu_enter_level(menu_level_t level, menu_ctx_t ctx)
+static void enter_current_view(void)
 {
-    const level_view_t *view = (level < LEVEL_STATE_NUM && ctx < MENU_CTX_NUM) ? views[level][ctx] : NULL;
-    if (view == NULL) 
-    {
-        ESP_LOGE(TAG, "No view for level=%d ctx=%d", (int)level, (int)ctx);
-        return;
-    }
-    ESP_LOGD(TAG, "enter level=%d ctx=%d", (int)level, (int)ctx);
+    const level_view_t *view = current_view();
+    ESP_LOGD(TAG, "enter level=%d ctx=%d", (int)menu_current_level(), (int)menu_current_ctx());
 
-    if (view->screen < MENU_SCREEN_NUM) 
-    {
-        lv_obj_t *scr = screens[view->screen];
-        if (scr != NULL && scr != lv_screen_active()) lv_screen_load(scr);
-    }
+    lv_obj_t *scr = screens[view->screen];
+    if (scr != lv_screen_active()) lv_screen_load(scr);
 
     /* Hiện/ẩn panel theo khai báo của view. */
-    for (size_t i = 0; i < view->hide_count; i++) 
-    {
-        lv_obj_t *obj = lv_obj_find_by_name(screens[view->screen], view->hide[i]);
+    for (size_t i = 0; i < view->hide_count; i++) {
+        lv_obj_t *obj = lv_obj_find_by_name(scr, view->hide[i]);
         if (obj != NULL) lv_obj_set_hidden(obj, true);
     }
-    for (size_t i = 0; i < view->show_count; i++) 
-    {
-        lv_obj_t *obj = lv_obj_find_by_name(screens[view->screen], view->show[i]);
+    for (size_t i = 0; i < view->show_count; i++) {
+        lv_obj_t *obj = lv_obj_find_by_name(scr, view->show[i]);
         if (obj != NULL) lv_obj_set_hidden(obj, false);
     }
 
-    load_items_into_group(view);
+    menu_refresh_items();
 
     if (view->on_enter != NULL) view->on_enter();
 }
 
-static void push_level(menu_level_t level, menu_ctx_t ctx)
+bool menu_push_level(menu_level_t level, menu_ctx_t ctx)
 {
-    if (level_depth >= MENU_STACK_DEPTH) return;
-    level_stack[level_depth].level = level;
-    level_stack[level_depth].ctx = ctx;
-    level_depth++;
-    menu_enter_level(level, ctx);
+    if (level_depth >= MENU_STACK_DEPTH || (unsigned)level >= LEVEL_STATE_NUM ||
+        (unsigned)ctx >= MENU_CTX_NUM || views[level][ctx] == NULL) {
+        ESP_LOGE(TAG, "Cannot push level=%d ctx=%d", (int)level, (int)ctx);
+        return false;
+    }
+    level_stack[level_depth++] = (level_entry_t){ .level = level, .ctx = ctx };
+    enter_current_view();
+    return true;
 }
 
-static void back_one_level(void)
+void menu_pop_level(void)
 {
     if (level_depth <= 1) return;   /* LEVEL_NULL là đáy stack */
     level_depth--;
-    menu_enter_level(level_stack[level_depth - 1].level, level_stack[level_depth - 1].ctx);
+    enter_current_view();
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -151,36 +166,30 @@ void menu_key_event(menu_event_t event)
         return;
     }
 
-    switch (event) 
-    {
-        case KEYEVENT_ENTER: 
-        {
+    const level_view_t *view = current_view();
+    if (view == NULL) return;
+
+    switch (event) {
+        case KEYEVENT_ENTER: {
             lv_obj_t *focused = menu_get_focused();
             if (focused == NULL) return;
+            /* Cùng quy tắc tên tự đánh số (#) với lv_obj_find_by_name(). */
+            char name[128];
+            lv_obj_get_name_resolved(focused, name, sizeof(name));
 
-            menu_level_t level = menu_current_level();
-            menu_ctx_t ctx = menu_current_ctx();
-            const level_view_t *view = (level < LEVEL_STATE_NUM && ctx < MENU_CTX_NUM) ? views[level][ctx] : NULL;
-            if (view == NULL || view->items == NULL) return;
-
-            const menu_item_t *hit = NULL;
-            for (size_t i = 0; i < view->item_count; i++) 
-            {
-                if (lv_obj_find_by_name(screens[view->screen], view->items[i].name) == focused) 
-                {
-                    hit = &view->items[i];
-                    break;
-                }
+            for (size_t i = 0; i < view->item_count; i++) {
+                const menu_item_t *item = &view->items[i];
+                if (strcmp(item->name, name) != 0) continue;
+                if (item->action != NULL) item->action();
+                if (item->child != MENU_LEVEL_NONE) menu_push_level(item->child, item->ctx);
+                break;
             }
-            if (hit == NULL) return;
-
-            if (hit->action != NULL) hit->action();
-            if (hit->child != MENU_LEVEL_NONE) push_level(hit->child, hit->ctx);
             break;
         }
 
         case KEYEVENT_BACK:
-            back_one_level();
+            if (view->on_back) view->on_back();
+            else menu_pop_level();
             break;
 
         default:
@@ -199,7 +208,7 @@ static void read_encoder(lv_indev_t *indev, lv_indev_data_t *data)
 
     /* LEVEL_NULL: mọi input đều thức dậy lên nav bar, input đầu bị nuốt. */
     if (menu_current_level() == LEVEL_NULL && (diff != 0 || pressed)) {
-        push_level(LEVEL_MAIN, MENU_CTX_NONE);
+        menu_push_level(LEVEL_MAIN, MENU_CTX_NONE);
         wake_click_pending = pressed;
         diff = 0;
         pressed = false;
@@ -222,8 +231,8 @@ static void on_back_long_press(lv_event_t *event)
     menu_key_event(KEYEVENT_BACK);
 }
 
-/* Gắn event cho mọi widget của mọi view đã đăng ký. */
-static esp_err_t attach_registered_views(void)
+/* Gỡ cả các callback đã gắn nếu khởi tạo bị gián đoạn giữa chừng. */
+static esp_err_t set_view_events(bool attach)
 {
     for (int level = 0; level < LEVEL_STATE_NUM; level++) {
         for (int ctx = 0; ctx < MENU_CTX_NUM; ctx++) {
@@ -232,12 +241,21 @@ static esp_err_t attach_registered_views(void)
 
             for (size_t i = 0; i < view->item_count; i++) {
                 lv_obj_t *obj = lv_obj_find_by_name(screens[view->screen], view->items[i].name);
+                if (!attach) {
+                    if (obj != NULL) {
+                        lv_obj_remove_event_cb(obj, on_enter_click);
+                        lv_obj_remove_event_cb(obj, on_back_long_press);
+                    }
+                    continue;
+                }
                 if (obj == NULL) {
                     ESP_LOGE(TAG, "Missing menu widget: %s", view->items[i].name);
                     return ESP_ERR_NOT_FOUND;
                 }
-                lv_obj_add_event_cb(obj, on_enter_click, LV_EVENT_SHORT_CLICKED, NULL);
-                lv_obj_add_event_cb(obj, on_back_long_press, LV_EVENT_LONG_PRESSED, NULL);
+                if (!lv_obj_add_event_cb(obj, on_enter_click, LV_EVENT_SHORT_CLICKED, NULL) ||
+                    !lv_obj_add_event_cb(obj, on_back_long_press, LV_EVENT_LONG_PRESSED, NULL)) {
+                    return ESP_ERR_NO_MEM;
+                }
             }
         }
     }
@@ -247,11 +265,9 @@ static esp_err_t attach_registered_views(void)
 /* ═══════════════════════════════════════════════════════════════════
  *  PUBLIC INIT
  * ═══════════════════════════════════════════════════════════════════ */
-static void on_home_delete(lv_event_t *event)
+static void release_navigation(void)
 {
-    if (lv_event_get_target_obj(event) != screens[MENU_SCREEN_HOME]) return;
-
-    home_action_deinit();   /* module action tự dọn state của mình */
+    home_action_deinit();
 
     if (encoder != NULL) {
         lv_indev_delete(encoder);
@@ -262,19 +278,26 @@ static void on_home_delete(lv_event_t *event)
         group = NULL;
     }
     screens[MENU_SCREEN_HOME] = NULL;
-    screens[MENU_SCREEN_IDLE] = NULL;
+    /* Nếu đang ở screensaver, giữ lại để lần khởi tạo sau dùng tiếp. */
+    lv_obj_t *idle = screens[MENU_SCREEN_IDLE];
+    if (idle != NULL && idle != lv_screen_active()) lv_obj_delete(idle);
+    memset(views, 0, sizeof(views));
     level_depth = 0;
+    wake_click_pending = false;
 }
 
-esp_err_t menu_nav_start(lv_obj_t *home)
+static void on_home_delete(lv_event_t *event)
 {
-    if (home == NULL) return ESP_ERR_INVALID_ARG;
-    if (screens[MENU_SCREEN_HOME] != NULL) return ESP_ERR_INVALID_STATE;
+    if (lv_event_get_target_obj(event) == screens[MENU_SCREEN_HOME]) release_navigation();
+}
 
-    screens[MENU_SCREEN_HOME] = home;
-
-    screens[MENU_SCREEN_IDLE] = idle_screen_create();
-    if (screens[MENU_SCREEN_IDLE] == NULL) return ESP_ERR_NO_MEM;
+static esp_err_t init_navigation(void)
+{
+    if (screens[MENU_SCREEN_IDLE] == NULL) {
+        screens[MENU_SCREEN_IDLE] = idle_screen_create();
+        if (screens[MENU_SCREEN_IDLE] == NULL) return ESP_ERR_NO_MEM;
+        lv_obj_null_on_delete(&screens[MENU_SCREEN_IDLE]);
+    }
     static const level_view_t idle_view = { .screen = MENU_SCREEN_IDLE };
     menu_register_view(LEVEL_NULL, MENU_CTX_NONE, &idle_view);
 
@@ -289,18 +312,10 @@ esp_err_t menu_nav_start(lv_obj_t *home)
     /* err = stats_action_init();    if (err != ESP_OK) return err; */
     /* err = settings_action_init(); if (err != ESP_OK) return err; */
 
-    err = attach_registered_views();
-    if (err != ESP_OK) return err;
-
     group = lv_group_create();
     if (group == NULL) return ESP_ERR_NO_MEM;
     encoder = lv_indev_create();
-    if (encoder == NULL) 
-    {
-        lv_group_delete(group);
-        group = NULL;
-        return ESP_ERR_NO_MEM;
-    }
+    if (encoder == NULL) return ESP_ERR_NO_MEM;
 
     lv_indev_set_type(encoder, LV_INDEV_TYPE_ENCODER);
     lv_indev_set_group(encoder, group);
@@ -308,9 +323,27 @@ esp_err_t menu_nav_start(lv_obj_t *home)
     lv_indev_set_long_press_time(encoder, MENU_LONG_PRESS_MS);
     lv_timer_set_period(lv_indev_get_read_timer(encoder), 30);
 
-    lv_obj_add_event_cb(home, on_home_delete, LV_EVENT_DELETE, NULL);
+    err = set_view_events(true);
+    if (err == ESP_OK && !lv_obj_add_event_cb(screens[MENU_SCREEN_HOME], on_home_delete, LV_EVENT_DELETE, NULL)) {
+        err = ESP_ERR_NO_MEM;
+    }
+    if (err != ESP_OK) set_view_events(false);
+    return err;
+}
+
+esp_err_t menu_nav_start(lv_obj_t *home)
+{
+    if (home == NULL) return ESP_ERR_INVALID_ARG;
+    if (screens[MENU_SCREEN_HOME] != NULL) return ESP_ERR_INVALID_STATE;
+
+    screens[MENU_SCREEN_HOME] = home;
+    esp_err_t err = init_navigation();
+    if (err != ESP_OK) {
+        release_navigation();
+        return err;
+    }
 
     /* Khởi động ở screensaver (LEVEL_NULL): nhấn/xoay mới hiện nav bar. */
-    push_level(LEVEL_NULL, MENU_CTX_NONE);
+    menu_push_level(LEVEL_NULL, MENU_CTX_NONE);
     return ESP_OK;
 }

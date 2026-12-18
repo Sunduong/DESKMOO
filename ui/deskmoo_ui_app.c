@@ -10,6 +10,12 @@ esp_err_t deskmoo_ui_start(void)
     lv_obj_t *home = screen_home_create();
     if (home == NULL) return ESP_FAIL;
 
+    esp_err_t err = menu_nav_start(home);
+    if (err != ESP_OK) {
+        lv_obj_delete(home);
+        return err;
+    }
+
     scene_animation_play_home(home);
-    return menu_nav_start(home);
+    return ESP_OK;
 }

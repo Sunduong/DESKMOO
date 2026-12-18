@@ -50,6 +50,18 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/plant_frame5_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/play_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/play_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation3_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation4_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation5_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation6_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation7_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation8_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation9_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation10_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation11_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_transition_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/reset_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/reset_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_data.c
@@ -60,6 +72,18 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/streak_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/streak_highlight_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation3_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation4_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation5_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation6_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation7_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation8_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation9_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation10_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation11_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_transition_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/tomato_completed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/top_nav_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/transition_focus_complete_banner_data.c

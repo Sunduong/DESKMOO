@@ -191,6 +191,54 @@ const void * focus_banner_right = NULL;
 extern const void * focus_banner_right_data;
 const void * tomato_completed = NULL;
 extern const void * tomato_completed_data;
+const void * relax_box_transition = NULL;
+extern const void * relax_box_transition_data;
+const void * stretch_box_transition = NULL;
+extern const void * stretch_box_transition_data;
+const void * stretch_box_animation1 = NULL;
+extern const void * stretch_box_animation1_data;
+const void * stretch_box_animation2 = NULL;
+extern const void * stretch_box_animation2_data;
+const void * stretch_box_animation3 = NULL;
+extern const void * stretch_box_animation3_data;
+const void * stretch_box_animation4 = NULL;
+extern const void * stretch_box_animation4_data;
+const void * stretch_box_animation5 = NULL;
+extern const void * stretch_box_animation5_data;
+const void * stretch_box_animation6 = NULL;
+extern const void * stretch_box_animation6_data;
+const void * stretch_box_animation7 = NULL;
+extern const void * stretch_box_animation7_data;
+const void * stretch_box_animation8 = NULL;
+extern const void * stretch_box_animation8_data;
+const void * stretch_box_animation9 = NULL;
+extern const void * stretch_box_animation9_data;
+const void * stretch_box_animation10 = NULL;
+extern const void * stretch_box_animation10_data;
+const void * stretch_box_animation11 = NULL;
+extern const void * stretch_box_animation11_data;
+const void * relax_box_animation1 = NULL;
+extern const void * relax_box_animation1_data;
+const void * relax_box_animation2 = NULL;
+extern const void * relax_box_animation2_data;
+const void * relax_box_animation3 = NULL;
+extern const void * relax_box_animation3_data;
+const void * relax_box_animation4 = NULL;
+extern const void * relax_box_animation4_data;
+const void * relax_box_animation5 = NULL;
+extern const void * relax_box_animation5_data;
+const void * relax_box_animation6 = NULL;
+extern const void * relax_box_animation6_data;
+const void * relax_box_animation7 = NULL;
+extern const void * relax_box_animation7_data;
+const void * relax_box_animation8 = NULL;
+extern const void * relax_box_animation8_data;
+const void * relax_box_animation9 = NULL;
+extern const void * relax_box_animation9_data;
+const void * relax_box_animation10 = NULL;
+extern const void * relax_box_animation10_data;
+const void * relax_box_animation11 = NULL;
+extern const void * relax_box_animation11_data;
 
 /*----------------
  * Global styles
@@ -512,6 +560,102 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!tomato_completed) {
             tomato_completed = &tomato_completed_data;
         }
+        /* relax_box_transition */
+        if (!relax_box_transition) {
+            relax_box_transition = &relax_box_transition_data;
+        }
+        /* stretch_box_transition */
+        if (!stretch_box_transition) {
+            stretch_box_transition = &stretch_box_transition_data;
+        }
+        /* stretch_box_animation1 */
+        if (!stretch_box_animation1) {
+            stretch_box_animation1 = &stretch_box_animation1_data;
+        }
+        /* stretch_box_animation2 */
+        if (!stretch_box_animation2) {
+            stretch_box_animation2 = &stretch_box_animation2_data;
+        }
+        /* stretch_box_animation3 */
+        if (!stretch_box_animation3) {
+            stretch_box_animation3 = &stretch_box_animation3_data;
+        }
+        /* stretch_box_animation4 */
+        if (!stretch_box_animation4) {
+            stretch_box_animation4 = &stretch_box_animation4_data;
+        }
+        /* stretch_box_animation5 */
+        if (!stretch_box_animation5) {
+            stretch_box_animation5 = &stretch_box_animation5_data;
+        }
+        /* stretch_box_animation6 */
+        if (!stretch_box_animation6) {
+            stretch_box_animation6 = &stretch_box_animation6_data;
+        }
+        /* stretch_box_animation7 */
+        if (!stretch_box_animation7) {
+            stretch_box_animation7 = &stretch_box_animation7_data;
+        }
+        /* stretch_box_animation8 */
+        if (!stretch_box_animation8) {
+            stretch_box_animation8 = &stretch_box_animation8_data;
+        }
+        /* stretch_box_animation9 */
+        if (!stretch_box_animation9) {
+            stretch_box_animation9 = &stretch_box_animation9_data;
+        }
+        /* stretch_box_animation10 */
+        if (!stretch_box_animation10) {
+            stretch_box_animation10 = &stretch_box_animation10_data;
+        }
+        /* stretch_box_animation11 */
+        if (!stretch_box_animation11) {
+            stretch_box_animation11 = &stretch_box_animation11_data;
+        }
+        /* relax_box_animation1 */
+        if (!relax_box_animation1) {
+            relax_box_animation1 = &relax_box_animation1_data;
+        }
+        /* relax_box_animation2 */
+        if (!relax_box_animation2) {
+            relax_box_animation2 = &relax_box_animation2_data;
+        }
+        /* relax_box_animation3 */
+        if (!relax_box_animation3) {
+            relax_box_animation3 = &relax_box_animation3_data;
+        }
+        /* relax_box_animation4 */
+        if (!relax_box_animation4) {
+            relax_box_animation4 = &relax_box_animation4_data;
+        }
+        /* relax_box_animation5 */
+        if (!relax_box_animation5) {
+            relax_box_animation5 = &relax_box_animation5_data;
+        }
+        /* relax_box_animation6 */
+        if (!relax_box_animation6) {
+            relax_box_animation6 = &relax_box_animation6_data;
+        }
+        /* relax_box_animation7 */
+        if (!relax_box_animation7) {
+            relax_box_animation7 = &relax_box_animation7_data;
+        }
+        /* relax_box_animation8 */
+        if (!relax_box_animation8) {
+            relax_box_animation8 = &relax_box_animation8_data;
+        }
+        /* relax_box_animation9 */
+        if (!relax_box_animation9) {
+            relax_box_animation9 = &relax_box_animation9_data;
+        }
+        /* relax_box_animation10 */
+        if (!relax_box_animation10) {
+            relax_box_animation10 = &relax_box_animation10_data;
+        }
+        /* relax_box_animation11 */
+        if (!relax_box_animation11) {
+            relax_box_animation11 = &relax_box_animation11_data;
+        }
     }
     #endif
 
@@ -627,6 +771,30 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "focus_banner_left", focus_banner_left);
     lv_xml_register_image(NULL, "focus_banner_right", focus_banner_right);
     lv_xml_register_image(NULL, "tomato_completed", tomato_completed);
+    lv_xml_register_image(NULL, "relax_box_transition", relax_box_transition);
+    lv_xml_register_image(NULL, "stretch_box_transition", stretch_box_transition);
+    lv_xml_register_image(NULL, "stretch_box_animation1", stretch_box_animation1);
+    lv_xml_register_image(NULL, "stretch_box_animation2", stretch_box_animation2);
+    lv_xml_register_image(NULL, "stretch_box_animation3", stretch_box_animation3);
+    lv_xml_register_image(NULL, "stretch_box_animation4", stretch_box_animation4);
+    lv_xml_register_image(NULL, "stretch_box_animation5", stretch_box_animation5);
+    lv_xml_register_image(NULL, "stretch_box_animation6", stretch_box_animation6);
+    lv_xml_register_image(NULL, "stretch_box_animation7", stretch_box_animation7);
+    lv_xml_register_image(NULL, "stretch_box_animation8", stretch_box_animation8);
+    lv_xml_register_image(NULL, "stretch_box_animation9", stretch_box_animation9);
+    lv_xml_register_image(NULL, "stretch_box_animation10", stretch_box_animation10);
+    lv_xml_register_image(NULL, "stretch_box_animation11", stretch_box_animation11);
+    lv_xml_register_image(NULL, "relax_box_animation1", relax_box_animation1);
+    lv_xml_register_image(NULL, "relax_box_animation2", relax_box_animation2);
+    lv_xml_register_image(NULL, "relax_box_animation3", relax_box_animation3);
+    lv_xml_register_image(NULL, "relax_box_animation4", relax_box_animation4);
+    lv_xml_register_image(NULL, "relax_box_animation5", relax_box_animation5);
+    lv_xml_register_image(NULL, "relax_box_animation6", relax_box_animation6);
+    lv_xml_register_image(NULL, "relax_box_animation7", relax_box_animation7);
+    lv_xml_register_image(NULL, "relax_box_animation8", relax_box_animation8);
+    lv_xml_register_image(NULL, "relax_box_animation9", relax_box_animation9);
+    lv_xml_register_image(NULL, "relax_box_animation10", relax_box_animation10);
+    lv_xml_register_image(NULL, "relax_box_animation11", relax_box_animation11);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

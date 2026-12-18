@@ -26,3 +26,7 @@ sdkconfig.defaults.esp32s2
 *.aseprite
 /tool/mascot_generator/output/
 ui/DESKMOO_UI/images
+docs/concepts/
+docs/concepts/deskmoo-office/prompts.txt
+docs/concepts/deskmoo-office-v2/prompts.txt
+docs/concepts/deskmoo-saigon/prompts.txt

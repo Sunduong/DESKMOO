@@ -2,9 +2,7 @@
 #define MENU_INTERNAL_H
 
 /*
- * Kiểu dữ liệu + API nội bộ dùng chung giữa menu CORE (menu_action.c) và
- * các module action theo nhánh menutree (home_action.c, stats_action.c,
- * settings_action.c).
+ * Kiểu dữ liệu và API dùng chung giữa menu_frame.c và các module action.
  *
  * Nguyên tắc: mỗi nhánh menutree = một file action, tự đăng ký view của
  * mình qua menu_register_view(). Thêm màn mới KHÔNG sửa core.
@@ -12,6 +10,7 @@
 
 #include "menu_frame.h"
 #include "lvgl.h"
+#include <stdbool.h>
 
 #define MENU_ARRAYLEN(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -42,6 +41,7 @@ typedef struct {
     const char *const *hide;     /* widget name cần ẩn khi vào level */
     size_t hide_count;
     void (*on_enter)(void);      /* hook sau khi vào level (vd highlight tab) */
+    void (*on_back)(void);       /* NULL: quay lại view trước trên stack */
 } level_view_t;
 
 /* ── CORE API cho module action ── */
@@ -50,12 +50,18 @@ lv_obj_t *menu_widget(const char *name);   /* find_by_name trên screen home */
 lv_obj_t *menu_get_focused(void);          /* widget đang focus trong lv_group */
 menu_level_t menu_current_level(void);
 menu_ctx_t menu_current_ctx(void);
-void menu_enter_level(menu_level_t level, menu_ctx_t ctx);
+void menu_refresh_items(void);  /* cập nhật group sau khi đổi nút ẩn/hiện */
+bool menu_push_level(menu_level_t level, menu_ctx_t ctx);
+void menu_pop_level(void);
 
 /* ── Các module action (mỗi nhánh/tầng menutree một file) ── */
 esp_err_t navbar_action_init(void);    /* LEVEL_MAIN: nav bar — điểm vào chung */
 esp_err_t home_action_init(void);      /* nhánh HOME: popup + phiên focus */
 void home_action_deinit(void);
+/* HOME khởi tạo và dọn nhánh này cùng vòng đời của màn Focus. */
+esp_err_t break_action_init(void);
+void break_action_show(void);
+void break_action_deinit(void);
 esp_err_t stats_action_init(void);     /* TODO: gọi khi XML có panel_stats */
 esp_err_t settings_action_init(void);  /* TODO: gọi khi XML có panel_settings */
 

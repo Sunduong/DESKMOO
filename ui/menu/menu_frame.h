@@ -1,5 +1,5 @@
-#ifndef MENU_LEVEL_H
-#define MENU_LEVEL_H
+#ifndef MENU_FRAME_H
+#define MENU_FRAME_H
 
 #include <stdint.h>
 #include "esp_err.h"
@@ -15,7 +15,7 @@ typedef enum {
     LEVEL_MAIN,         /* thanh điều hướng: HOME / STATS / SETTINGS */
     LEVEL_SUB,          /* danh sách cấp 2: HOME popup, STATS popup, SETTINGS popup */
     LEVEL_SUBINSUB,     /* cấp 3: FOCUS menu, phiên POMODORO/BREAK/ALARM */
-    LEVEL_SUBINSUB1,    /* cấp 4: màn chỉnh giá trị của SETTINGS */
+    LEVEL_SUBINSUB1,    /* cấp 4: chọn giờ nghỉ hoặc chỉnh giá trị SETTINGS */
     LEVEL_STATE_NUM
 } menu_level_t;
 
@@ -39,6 +39,7 @@ typedef enum {
     MENU_CTX_FOCUS,     /* màn phiên focus (POMODORO) */
     MENU_CTX_STATS,     /* reserved: màn STATS */
     MENU_CTX_SETTINGS,  /* reserved: màn SETTINGS */
+    MENU_CTX_BREAK_SELECTION, /* FOCUS hoàn tất: STRETCH / RELAX */
     MENU_CTX_NUM
 } menu_ctx_t;
 
@@ -51,4 +52,4 @@ esp_err_t menu_nav_start(lv_obj_t *home_screen);
 /* Đưa một sự kiện phím vào dispatcher (gọi từ callback của LVGL). */
 void menu_key_event(menu_event_t event);
 
-#endif /* MENU_LEVEL_H */
+#endif /* MENU_FRAME_H */

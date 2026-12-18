@@ -161,6 +161,30 @@ extern const void * transition_focus_complete_banner;
 extern const void * focus_banner_left;
 extern const void * focus_banner_right;
 extern const void * tomato_completed;
+extern const void * relax_box_transition;
+extern const void * stretch_box_transition;
+extern const void * stretch_box_animation1;
+extern const void * stretch_box_animation2;
+extern const void * stretch_box_animation3;
+extern const void * stretch_box_animation4;
+extern const void * stretch_box_animation5;
+extern const void * stretch_box_animation6;
+extern const void * stretch_box_animation7;
+extern const void * stretch_box_animation8;
+extern const void * stretch_box_animation9;
+extern const void * stretch_box_animation10;
+extern const void * stretch_box_animation11;
+extern const void * relax_box_animation1;
+extern const void * relax_box_animation2;
+extern const void * relax_box_animation3;
+extern const void * relax_box_animation4;
+extern const void * relax_box_animation5;
+extern const void * relax_box_animation6;
+extern const void * relax_box_animation7;
+extern const void * relax_box_animation8;
+extern const void * relax_box_animation9;
+extern const void * relax_box_animation10;
+extern const void * relax_box_animation11;
 
 /*----------------
  * Subjects
