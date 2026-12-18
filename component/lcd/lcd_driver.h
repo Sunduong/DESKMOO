@@ -12,6 +12,7 @@
 // ──────────────────────────── Display Dimensions ────────────────────────────
 #define LCD_WIDTH               320
 #define LCD_HEIGHT              480
+#define LCD_BYTES_PER_PIXEL     2   // ST7796U RGB565 on SPI, high byte first
 
 // ──────────────────────────── RGB Color hex codes - RGB888 input for draw helpers ────────────────────────────
 #define COLOR_BLACK             0x000000
@@ -64,7 +65,7 @@ void lcd_set_rotation(lcd_t *lcd, uint8_t rotation);
  */
 void lcd_set_address_window(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2);
 
-/* Các hàm vẽ đơn giản — dữ liệu màu RGB666 3 byte/pixel [R8,G8,B8] (ILI9488 SPI) */
+/* Các hàm vẽ nhận màu 0xRRGGBB và gửi RGB565 qua SPI. */
 void lcd_fill_rect(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint32_t color);
 void lcd_fill_screen(lcd_t *lcd, uint32_t color);
 void lcd_draw_pixel(lcd_t *lcd, uint16_t x, uint16_t y, uint32_t color);
@@ -76,7 +77,7 @@ void lcd_draw_rect(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y
  * @brief  Draw bitmap RGB666 3-byte/pixel [R8,G8,B8].
  *
  * @param data  Mỗi pixel 3 byte [R,G,B] (6 bit cao mỗi byte), mỗi hàng width*3
- *              byte liền kề. Ghi theo hàng: window 1 hàng + RAMWR cho từng hàng.
+ *              byte liền kề. Driver chuyển từng hàng sang RGB565 khi gửi.
  */
 void lcd_draw_bitmap(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, const uint8_t *data);
 

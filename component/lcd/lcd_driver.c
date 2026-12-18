@@ -3,16 +3,16 @@
 #include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_check.h"
+#include "esp_lcd_panel_commands.h"
 #include <stddef.h>
 #include "esp_err.h"
 #include <string.h>
 
 static const char *TAG = "LCD_DRIVER";
 
-/* Số pixel tối đa trên 1 hàng (rộng nhất khi xoay ngang: LCD_WIDTH x LCD_HEIGHT).
-   ILI9488 SPI: 3 byte/pixel (RGB666), buffer nằm ở internal RAM → DMA capable. */
+/* One RGB565 row in SPI byte order, sized for all four rotations. */
 #define LCD_MAX_ROW_PIXELS  (LCD_WIDTH > LCD_HEIGHT ? LCD_WIDTH : LCD_HEIGHT)
-static uint8_t s_line_buf[LCD_MAX_ROW_PIXELS * 3] __attribute__((aligned(4)));
+static uint8_t s_line_buf[LCD_MAX_ROW_PIXELS][LCD_BYTES_PER_PIXEL] __attribute__((aligned(4)));
 
 /* Gửi 1 lệnh (+ tham số tuỳ chọn) qua esp_lcd panel IO. Blocking (polling). */
 static void lcd_tx(lcd_t *lcd, uint8_t cmd, const void *params, size_t len)
@@ -20,12 +20,11 @@ static void lcd_tx(lcd_t *lcd, uint8_t cmd, const void *params, size_t len)
     ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(lcd->io, cmd, params, len));
 }
 
-/* MADCTL accepts LVGL's native B, G, R byte order. RGB666 uses the top six bits. */
-static inline void lcd_pack_color(uint32_t color, uint8_t *out)
+static inline void lcd_pack_rgb565(uint8_t red, uint8_t green, uint8_t blue, uint8_t *out)
 {
-    out[0] = color & 0xFC;
-    out[1] = (color >> 8) & 0xFC;
-    out[2] = (color >> 16) & 0xFC;
+    uint16_t pixel = ((red >> 3) << 11) | ((green >> 2) << 5) | (blue >> 3);
+    out[0] = pixel >> 8;
+    out[1] = pixel & 0xFF;
 }
 
 // ═══════════════════════════════════════════════════════
@@ -36,8 +35,8 @@ static inline void lcd_pack_color(uint32_t color, uint8_t *out)
 │ INITIALIZATION FLOW │
 ├─────────────────────────────────────────────────────────────────┤
 │ 1. HARDWARE RESET (RST pin) → 2. SWRESET (0x01) → 3. SLPOUT (0x11)
-│ → 4. COLMOD 0x66 (RGB666) → 5. MADCTL (0x36) → 6. NORON (0x13)
-│ → 7. DISPON (0x29)
+│ → 4. COLMOD 0x55 (RGB565) → 5. MADCTL (0x36) → 6. NORON (0x13)
+│ → 7. INVON (0x21) → 8. DISPON (0x29)
 └─────────────────────────────────────────────────────────────────┘
 */
 esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
@@ -48,21 +47,16 @@ esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
 
     lcd->dc_pin = SPI_LCD_DC_PIN;
     lcd->rst_pin = LCD_RESET_PIN;
-    lcd->width = LCD_WIDTH;
-    lcd->height = LCD_HEIGHT;
-    lcd->rotation = 0;
-    lcd->column_range_valid = false;
-
-    ESP_LOGI(TAG, "Initializing LCD...");
+    ESP_LOGI(TAG, "Initializing ST7796U...");
 
     /* Chỉ RST được điều khiển thủ công; D/C và CS do esp_lcd panel IO quản lý. */
     gpio_set_direction(lcd->rst_pin, GPIO_MODE_OUTPUT);
 
     // Hardware reset
     gpio_set_level(lcd->rst_pin, 0);
-    vTaskDelay(pdMS_TO_TICKS(10)); // Hold reset low for 10ms
+    vTaskDelay(pdMS_TO_TICKS(10) + 1); // Hold reset low for at least 10 ms
     gpio_set_level(lcd->rst_pin, 1);
-    vTaskDelay(pdMS_TO_TICKS(100)); // Wait for LCD to reset
+    vTaskDelay(pdMS_TO_TICKS(120) + 1); // Also allow reset from sleep-out mode
     ESP_LOGI(TAG, "LCD hardware reset complete...");
 
     /* Tạo esp_lcd panel IO trên SPI bus đã init từ trước (spi_bus_init()).
@@ -86,7 +80,7 @@ esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
 
     // Software reset
     lcd_tx(lcd, 0x01, NULL, 0); // SWRESET
-    vTaskDelay(pdMS_TO_TICKS(120));
+    vTaskDelay(pdMS_TO_TICKS(120) + 1);
     ESP_LOGI(TAG, "LCD software reset complete...");
 
     // Sleep out
@@ -94,22 +88,19 @@ esp_err_t lcd_init(lcd_t *lcd, spi_host_device_t host,
     vTaskDelay(pdMS_TO_TICKS(120));
     ESP_LOGI(TAG, "LCD sleep out complete...");
 
-    // Set color mode to RGB666 (COLMOD 0x66).
-    // LƯU Ý ILI9488: interface serial (SPI) KHÔNG hỗ trợ 16-bit RGB565 —
-    // datasheet chỉ cho phép 18-bit (0x66) / 24-bit (0x77) qua SPI
-    // (0x55 chỉ dùng cho interface parallel). Dùng 0x55 qua SPI sẽ ra màu sai.
-    uint8_t pixel_format = 0x66; // 18-bit RGB666
-    lcd_tx(lcd, 0x3A, &pixel_format, 1); // COLMOD
-    ESP_LOGI(TAG, "LCD color mode set to RGB666 (ILI9488 SPI)...");
+    const uint8_t pixel_format = 0x55; // ST7796U COLMOD: 16-bit RGB and MCU interfaces
+    lcd_tx(lcd, LCD_CMD_COLMOD, &pixel_format, sizeof(pixel_format));
 
     // Rotation mặc định (portrait)
-    uint8_t madctl = 0x40;
-    lcd_tx(lcd, 0x36, &madctl, 1); // MADCTL
+    lcd_set_rotation(lcd, 0);
     ESP_LOGI(TAG, "LCD rotation set to portrait...");
 
     // Normal display mode
     lcd_tx(lcd, 0x13, NULL, 0); // NORON
     ESP_LOGI(TAG, "LCD normal display mode set...");
+
+    // This module needs inversion enabled for black (0x0000) to appear black.
+    lcd_tx(lcd, LCD_CMD_INVON, NULL, 0);
 
     // Display on
     lcd_tx(lcd, 0x29, NULL, 0); // DISPON
@@ -128,14 +119,18 @@ void lcd_set_rotation(lcd_t *lcd, uint8_t rotation)
     if (lcd == NULL) return;
     lcd->rotation = rotation % 4;
 
-    /* MX/MY/MV select the orientation. Keep the color-order bit clear in all four. */
-    static const uint8_t orientation[] = {0x00, 0xE0, 0xC0, 0xA0};
-    uint8_t madctl = orientation[lcd->rotation];
+    static const uint8_t orientation[] = {
+        LCD_CMD_MX_BIT,
+        LCD_CMD_MY_BIT | LCD_CMD_MX_BIT | LCD_CMD_MV_BIT,
+        LCD_CMD_MY_BIT,
+        LCD_CMD_MV_BIT,
+    };
+    uint8_t madctl = orientation[lcd->rotation] | (LCD_PANEL_BGR ? LCD_CMD_BGR_BIT : 0);
     bool landscape = lcd->rotation & 1;
     lcd->width = landscape ? LCD_HEIGHT : LCD_WIDTH;
     lcd->height = landscape ? LCD_WIDTH : LCD_HEIGHT;
     lcd->column_range_valid = false;
-    lcd_tx(lcd, 0x36, &madctl, 1); // MADCTL
+    lcd_tx(lcd, LCD_CMD_MADCTL, &madctl, sizeof(madctl));
 }
 
 // ═══════════════════════════════════════════════════════
@@ -171,25 +166,22 @@ void lcd_set_address_window(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, u
 // ═══════════════════════════════════════════════════════
 void lcd_fill_rect(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint32_t color)
 {
-    if (lcd == NULL) return;
+    if (lcd == NULL || x1 > x2 || y1 > y2 || x2 >= lcd->width || y2 >= lcd->height) return;
 
     uint16_t width = x2 - x1 + 1;
-    if (width == 0) return;
 
     /* Fill one row in panel byte order. */
-    uint8_t px[3];
-    lcd_pack_color(color, px);
+    uint8_t px[LCD_BYTES_PER_PIXEL];
+    lcd_pack_rgb565(color >> 16, color >> 8, color, px);
     for (uint16_t i = 0; i < width; i++) {
-        s_line_buf[i * 3 + 0] = px[0];
-        s_line_buf[i * 3 + 1] = px[1];
-        s_line_buf[i * 3 + 2] = px[2];
+        memcpy(s_line_buf[i], px, sizeof(px));
     }
 
     /* Ghi từng hàng: window 1 hàng + RAMWR + data (polling, dùng cho debug/preview).
        Đường truyền chính của LVGL đi qua esp_lcd_panel_io_tx_color() trong flush_cb. */
     for (uint16_t y = y1; y <= y2; y++) {
         lcd_set_address_window(lcd, x1, y, x2, y);
-        lcd_tx(lcd, 0x2C, s_line_buf, width * 3); // RAMWR + data hàng hiện tại
+        lcd_tx(lcd, LCD_CMD_RAMWR, s_line_buf, width * LCD_BYTES_PER_PIXEL);
     }
 }
 
@@ -200,12 +192,12 @@ void lcd_fill_screen(lcd_t *lcd, uint32_t color)
 
 void lcd_draw_pixel(lcd_t *lcd, uint16_t x, uint16_t y, uint32_t color)
 {
-    if (lcd == NULL) return;
+    if (lcd == NULL || x >= lcd->width || y >= lcd->height) return;
 
-    uint8_t px[3];
-    lcd_pack_color(color, px);
+    uint8_t px[LCD_BYTES_PER_PIXEL];
+    lcd_pack_rgb565(color >> 16, color >> 8, color, px);
     lcd_set_address_window(lcd, x, y, x, y);
-    lcd_tx(lcd, 0x2C, px, 3); // RAMWR + 3 bytes RGB666
+    lcd_tx(lcd, LCD_CMD_RAMWR, px, sizeof(px));
 }
 
 void lcd_draw_hline(lcd_t *lcd, uint16_t x, uint16_t y, uint16_t width, uint32_t color)
@@ -249,14 +241,12 @@ void lcd_draw_bitmap(lcd_t *lcd, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t
 
     /* Ghi theo hàng: window 1 hàng + RAMWR + data (polling, hàm tiện ích) */
     for (uint16_t y = 0; y < height; y++) {
-        /* The public bitmap format is RGB. Stage this helper's row in panel order. */
         const uint8_t *row = data + (size_t)y * width * 3;
-        for (size_t i = 0; i < (size_t)width * 3; i += 3) {
-            s_line_buf[i] = row[i + 2];
-            s_line_buf[i + 1] = row[i + 1];
-            s_line_buf[i + 2] = row[i];
+        for (uint16_t x = 0; x < width; x++) {
+            const uint8_t *rgb = row + x * 3;
+            lcd_pack_rgb565(rgb[0], rgb[1], rgb[2], s_line_buf[x]);
         }
         lcd_set_address_window(lcd, x1, y1 + y, x2, y1 + y);
-        lcd_tx(lcd, 0x2C, s_line_buf, width * 3);
+        lcd_tx(lcd, LCD_CMD_RAMWR, s_line_buf, width * LCD_BYTES_PER_PIXEL);
     }
 }

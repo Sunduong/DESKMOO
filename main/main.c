@@ -18,7 +18,7 @@ lcd_t lcd;
 #define DRAW_LINES 20
 
 /* In landscape the panel's native height is the length of one full row. */
-static uint8_t draw_buffer_a[LCD_HEIGHT * DRAW_LINES * 3] __attribute__((aligned(4)));
+static uint8_t draw_buffer_a[LCD_HEIGHT * DRAW_LINES * LCD_BYTES_PER_PIXEL] __attribute__((aligned(4)));
 static uint8_t draw_buffer_b[sizeof(draw_buffer_a)] __attribute__((aligned(4)));
 
 /* Display handle cho callback DMA (chỉ set trước khi flush đầu tiên). */
@@ -56,6 +56,11 @@ static void benchmark_collect(void)
     bench.flush_total_us += end_us - bench.flush_start_us;
     if (!bench.last_strip) return;
 
+    /* Include skipped log lines and idle time between completed refreshes. */
+    static int64_t previous_end_us;
+    const int64_t interval_us = previous_end_us ? end_us - previous_end_us : 0;
+    previous_end_us = end_us;
+
 #if !CONFIG_DESKMOO_LOG_ALL_PARTIAL_REDRAWS
     /* Limit UART traffic while animations are running. Always report full redraws. */
     static int64_t last_partial_log_us;
@@ -67,10 +72,11 @@ static void benchmark_collect(void)
 
     const int64_t elapsed_us = end_us - bench.refresh_start_us;
     const int64_t gap_us = end_us - bench.first_flush_us - bench.flush_total_us;
-    ESP_LOGI("LCD_BENCH", "%dx%d %s redraw: %.2f ms, %.2f equivalent FPS, flush %.2f ms, %u px, %u strips, gap %.2f ms",
+    ESP_LOGI("LCD_BENCH", "%dx%d %s redraw: %.2f ms, flush %.2f ms, %u px, %u strips, gap %.2f ms, interval %.2f ms (%.2f FPS)",
              (int)lcd.width, (int)lcd.height, bench.completes_fullscreen ? "full" : "partial",
-             elapsed_us / 1000.0, 1000000.0 / elapsed_us, bench.flush_total_us / 1000.0,
-             (unsigned)bench.pixels, bench.strips, gap_us / 1000.0);
+             elapsed_us / 1000.0, bench.flush_total_us / 1000.0,
+             (unsigned)bench.pixels, bench.strips, gap_us / 1000.0,
+             interval_us / 1000.0, interval_us > 0 ? 1000000.0 / interval_us : 0.0);
 }
 
 /**
@@ -124,15 +130,9 @@ static void deskmoo_flush_cb(lv_display_t *display, const lv_area_t *area, uint8
     bench.pixels += width * height;
     bench.strips++;
     bench.flush_start_us = flush_start_us;
-    /*
-     * ILI9488 qua SPI chỉ hỗ trợ RGB666 3 byte/pixel (KHÔNG có RGB565).
-     * MADCTL chọn thứ tự màu phù hợp với buffer [B,G,R] của LVGL.
-     *
-     * Stride: LVGL có thể chèn padding giữa các hàng. Khi stride != width*3,
-     * dồn các hàng ngay trong buffer đang flush trước khi gửi DMA.
-     */
-    const uint32_t stride = lv_draw_buf_width_to_stride(width, LV_COLOR_FORMAT_RGB888);
-    const uint32_t row_bytes = (uint32_t)width * 3;
+    /* SPI consumes packed rows. Partial LVGL buffers can have padding. */
+    const uint32_t stride = lv_display_get_buf_active(display)->header.stride;
+    const uint32_t row_bytes = (uint32_t)width * LCD_BYTES_PER_PIXEL;
 
     if (stride != row_bytes) {
         for (int32_t y = 1; y < height; y++) {
@@ -155,8 +155,8 @@ lv_display_t *deskmoo_lvgl_display_init(lcd_t *lcd)
 {
     lv_display_t *display = lv_display_create(lcd->width, lcd->height);
     configASSERT(display != NULL);
-    /* Send the LVGL RGB888 buffer directly to the panel. */
-    lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB888);
+    /* Render RGB565 high byte first so the DMA buffer is already in SPI order. */
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB565_SWAPPED);
     lv_display_set_buffers(display, draw_buffer_a, draw_buffer_b, sizeof(draw_buffer_a),
                            LV_DISPLAY_RENDER_MODE_PARTIAL);
 
@@ -208,7 +208,7 @@ void app_main(void)
     ESP_ERROR_CHECK(lcd_init(&lcd, SPI2_HOST, s_color_trans_done_cb, NULL));
     ESP_LOGI(TAG, "LCD initialized!");
     lcd_set_rotation(&lcd, 1);
-    ESP_LOGI(TAG, "LCD ready for LVGL (ILI9488 RGB666 via esp_lcd DMA)...");
+    ESP_LOGI(TAG, "LCD ready for LVGL (ST7796U RGB565 via SPI DMA)");
 
     ESP_ERROR_CHECK(encoder_driver_init());
     ESP_LOGI(TAG, "KY-040 Encoder initialized!");

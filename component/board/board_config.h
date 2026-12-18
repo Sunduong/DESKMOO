@@ -18,14 +18,14 @@
 // ──────────────────────────── LCD-specific Pins ────────────────────────────
 #define SPI_LCD_DC_PIN      8    //Channel 3 of Logic Analyzer
 #define LCD_RESET_PIN       7
+#define LCD_PANEL_BGR       1      // ST7796U color filter: 0 = RGB, 1 = BGR
 
 // ──────────────────────────── SPI setting ────────────────────────────
-// RGB666 needs 3 bytes per pixel, and SPI DMA prefers 4-byte alignment.
-// 4092 is divisible by both 3 and 4, so a transaction never splits a pixel.
+// 4092 bytes holds whole RGB565 pixels and is aligned for DMA.
 #define CHUNK_SIZE_PER_TRANSACTION  4092
 #define SPI_BUS_MAX_TRANSFER_SIZE   (64 * 1024)
 #define LCD_QUEUE_SIZE              7
-#define LCD_SPI_CLOCK_HZ            40 * 1000 * 1000 // 40 MHz
+#define LCD_SPI_CLOCK_HZ            (80000000) // 75 ns per cycle; ST7796U 4-wire SPI requires >= 66 ns
 
 // ──────────────────────────── BUTTON setting ────────────────────────────
 #define ENCODER_CLK_PIN         4
