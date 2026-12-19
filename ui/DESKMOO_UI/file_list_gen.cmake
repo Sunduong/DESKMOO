@@ -67,6 +67,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_selected_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/skip_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/skip_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_focused_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_focused_selected_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stats_selected_data.c
@@ -84,6 +86,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation10_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_animation11_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/stretch_box_transition_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/stretch_parent_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/tomato_completed_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/top_nav_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/transition_focus_complete_banner_data.c

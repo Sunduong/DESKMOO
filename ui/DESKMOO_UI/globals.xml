@@ -455,7 +455,26 @@
 			src_path="images/transition/relax_box_animation/relax_box_animation11.png"
 			color_format="i8"
 		/>
+
+		<!-- HOME STRETCH POPUP Panel -->
+		<data
+			name="stretch_parent"
+			src_path="images/popup/home/stretch_parent.png"
+			color_format="i4"
+		/>
+		<data
+			name="skip"
+			src_path="images/popup/home/skip.png"
+			color_format="i2"
+		/>
+		<data
+			name="skip_highlight"
+			src_path="images/popup/home/skip_highlight.png"
+			color_format="i2"
+		/>
 	</images>
+
+	<!-- HOME STRETCH POPUP Panel -->
 
 	<fonts>
 		<bin

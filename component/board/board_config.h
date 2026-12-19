@@ -25,7 +25,7 @@
 #define CHUNK_SIZE_PER_TRANSACTION  4092
 #define SPI_BUS_MAX_TRANSFER_SIZE   (64 * 1024)
 #define LCD_QUEUE_SIZE              7
-#define LCD_SPI_CLOCK_HZ            (80000000) // 75 ns per cycle; ST7796U 4-wire SPI requires >= 66 ns
+#define LCD_SPI_CLOCK_HZ            40000000 // 75 ns per cycle; ST7796U 4-wire SPI requires >= 66 ns
 
 // ──────────────────────────── BUTTON setting ────────────────────────────
 #define ENCODER_CLK_PIN         4

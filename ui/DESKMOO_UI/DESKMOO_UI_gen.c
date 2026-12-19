@@ -239,6 +239,12 @@ const void * relax_box_animation10 = NULL;
 extern const void * relax_box_animation10_data;
 const void * relax_box_animation11 = NULL;
 extern const void * relax_box_animation11_data;
+const void * stretch_parent = NULL;
+extern const void * stretch_parent_data;
+const void * skip = NULL;
+extern const void * skip_data;
+const void * skip_highlight = NULL;
+extern const void * skip_highlight_data;
 
 /*----------------
  * Global styles
@@ -656,6 +662,18 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!relax_box_animation11) {
             relax_box_animation11 = &relax_box_animation11_data;
         }
+        /* stretch_parent */
+        if (!stretch_parent) {
+            stretch_parent = &stretch_parent_data;
+        }
+        /* skip */
+        if (!skip) {
+            skip = &skip_data;
+        }
+        /* skip_highlight */
+        if (!skip_highlight) {
+            skip_highlight = &skip_highlight_data;
+        }
     }
     #endif
 
@@ -795,6 +813,9 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "relax_box_animation9", relax_box_animation9);
     lv_xml_register_image(NULL, "relax_box_animation10", relax_box_animation10);
     lv_xml_register_image(NULL, "relax_box_animation11", relax_box_animation11);
+    lv_xml_register_image(NULL, "stretch_parent", stretch_parent);
+    lv_xml_register_image(NULL, "skip", skip);
+    lv_xml_register_image(NULL, "skip_highlight", skip_highlight);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

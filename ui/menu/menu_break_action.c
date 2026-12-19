@@ -9,6 +9,8 @@
 
 static const char *TAG = "BREAK";
 
+LV_IMAGE_DECLARE(stretch_background);
+
 enum {
     BANNER_HOLD_MS = 2000,
     BANNER_EXIT_MS = 260,
@@ -17,6 +19,9 @@ enum {
     CHOICE_WAIT_MS = 10000,
     CHOICE_RISE_PX = 100,
     CHOICE_FRAME_MS = 100,
+    MASCOT_FRAME_MS = 500,
+    STRETCH_GO_MS = 1000,
+    STRETCH_MS = 30 * 1000,
 };
 
 /* LVGL Pro gán các con trỏ ảnh khi DESKMOO_UI_init() chạy. */
@@ -34,6 +39,13 @@ static const void **const relax_frames[] = {
     &relax_box_animation10, &relax_box_animation11,
 };
 
+static const void **const mascot_frames[] = {
+    &frame_00, &frame_01, &frame_02, &frame_03,
+    &frame_04, &frame_05, &frame_06, &frame_07,
+};
+
+static const char *const stretch_count_in[] = { "3", "2", "1" };
+
 enum { CHOICE_FRAME_COUNT = MENU_ARRAYLEN(stretch_frames) };
 _Static_assert(MENU_ARRAYLEN(relax_frames) == CHOICE_FRAME_COUNT, "Break animations must have equal frame counts");
 
@@ -43,6 +55,8 @@ typedef enum {
     BREAK_BANNER_EXIT,
     BREAK_CHOICES_ENTER,
     BREAK_WAITING,
+    BREAK_STRETCH_READY,
+    BREAK_STRETCH,
 } break_phase_t;
 
 
@@ -57,10 +71,17 @@ widgets.overlay
 │   ├── widgets.title
 │   └── widgets.session
 │
-└── widgets.choices
-    ├── widgets.stretch
-    ├── widgets.relax
-    └── widgets.countdown 
+├── widgets.choices
+│   ├── widgets.stretch
+│   ├── widgets.relax
+│   └── widgets.countdown
+└── widgets.scene
+    └── widgets.mascot
+
+widgets.panel (cùng cấp với overlay trên Home)
+├── widgets.cue / widgets.cue_shadow
+├── widgets.time / widgets.time_shadow
+└── widgets.play / widgets.pause / widgets.reset
 */
 static struct {
     lv_obj_t *overlay;
@@ -75,6 +96,16 @@ static struct {
     lv_obj_t *stretch;
     lv_obj_t *relax;
     lv_obj_t *countdown;
+    lv_obj_t *scene;
+    lv_obj_t *mascot;
+    lv_obj_t *panel;
+    lv_obj_t *cue;
+    lv_obj_t *cue_shadow;
+    lv_obj_t *time;
+    lv_obj_t *time_shadow;
+    lv_obj_t *play;
+    lv_obj_t *pause;
+    lv_obj_t *reset;
     lv_anim_timeline_t *entrance;
     int32_t left_exit_x;
     int32_t right_exit_x;
@@ -84,6 +115,8 @@ static struct {
     lv_timer_t *timer;
     break_phase_t phase;
     uint32_t phase_started;
+    uint32_t paused_elapsed;
+    uint32_t displayed_seconds;
 } flow;
 
 /* ── Chỉ phát ảnh nền của nút đang được encoder focus ── */
@@ -131,43 +164,6 @@ static void on_choice_focus_changed(lv_event_t *event)
 }
 
 /* ── Lựa chọn và điều hướng ── */
-static void close_overlay(void)
-{
-    lv_timer_pause(flow.timer);
-    flow.phase = BREAK_CLOSED;
-    stop_choice_animation(widgets.stretch);
-    stop_choice_animation(widgets.relax);
-    lv_subject_set_int(subject_focus_complete, 0);
-}
-
-static void select_break(lv_obj_t *choice)
-{
-    if (flow.phase != BREAK_WAITING) return;
-
-    /* Encoder có thể được xử lý trước timer ở đúng thời điểm hết hạn. */
-    if (lv_tick_elaps(flow.phase_started) >= CHOICE_WAIT_MS) choice = widgets.relax;
-    close_overlay();
-    menu_pop_level();
-    /* Giữ giao ước LV_EVENT_READY của overlay: param là nút đã chọn. */
-    lv_obj_send_event(widgets.overlay, LV_EVENT_READY, choice);
-}
-
-static void select_stretch(void) { select_break(widgets.stretch); }
-static void select_relax(void) { select_break(widgets.relax); }
-
-static const menu_item_t break_items[] = {
-    { "btn_transition_stretch", MENU_LEVEL_NONE, MENU_CTX_NONE, select_stretch },
-    { "btn_transition_relax",   MENU_LEVEL_NONE, MENU_CTX_NONE, select_relax },
-};
-
-static const level_view_t view_break = {
-    .screen = MENU_SCREEN_HOME,
-    .items = break_items,
-    .item_count = MENU_ARRAYLEN(break_items),
-    .on_back = select_relax,
-};
-
-/* ── Hiệu ứng và đếm ngược ── */
 static void begin_phase(break_phase_t phase, uint32_t period)
 {
     flow.phase = phase;
@@ -176,6 +172,178 @@ static void begin_phase(break_phase_t phase, uint32_t period)
     lv_timer_reset(flow.timer);
 }
 
+static void close_overlay(void)
+{
+    lv_timer_pause(flow.timer);
+    flow.phase = BREAK_CLOSED;
+    stop_choice_animation(widgets.stretch);
+    stop_choice_animation(widgets.relax);
+    lv_obj_set_hidden(widgets.panel, true);
+    lv_obj_set_hidden(widgets.scene, true);
+    lv_subject_set_int(subject_focus_complete, 0);
+}
+
+static void finish_break(void)
+{
+    close_overlay();
+    menu_pop_level();
+}
+
+/* Hai cặp nhãn dùng chung vị trí trong panel_stretch. */
+static void show_stretch_cue(const char *text)
+{
+    bool show = text != NULL;
+    if (show) {
+        /* Giữ tọa độ XML của chữ số. GO! rộng thêm hai ký tự monospace. */
+        int32_t offset = 0;
+        if (text[1]) {
+            const lv_font_t *font = lv_obj_get_style_text_font(widgets.cue, 0);
+            offset = -lv_font_get_glyph_width(font, 'G', 'O') - lv_obj_get_style_text_letter_space(widgets.cue, 0);
+        }
+        lv_obj_set_style_translate_x(widgets.cue, offset, 0);
+        lv_obj_set_style_translate_x(widgets.cue_shadow, offset, 0);
+        lv_label_set_text_static(widgets.cue, text);
+        lv_label_set_text_static(widgets.cue_shadow, text);
+    }
+    lv_obj_set_hidden(widgets.cue, !show);
+    lv_obj_set_hidden(widgets.cue_shadow, !show);
+    lv_obj_set_hidden(widgets.time, show);
+    lv_obj_set_hidden(widgets.time_shadow, show);
+}
+
+/* Đồng hồ và mascot dùng chung thời gian tập, kể cả sau khi tạm dừng. */
+static void update_stretch(uint32_t elapsed)
+{
+    if (elapsed >= STRETCH_MS) {
+        finish_break();
+        return;
+    }
+
+    if (elapsed >= STRETCH_GO_MS && !lv_obj_is_hidden(widgets.cue)) {
+        show_stretch_cue(NULL);
+    }
+
+    size_t index = (elapsed / MASCOT_FRAME_MS) % MENU_ARRAYLEN(mascot_frames);
+    const void *src = *mascot_frames[index];
+    if (lv_image_get_src(widgets.mascot) != src) lv_image_set_src(widgets.mascot, src);
+
+    uint32_t remaining = STRETCH_MS - elapsed;
+    uint32_t seconds = (remaining + 999) / 1000;
+    if (seconds != flow.displayed_seconds) {
+        flow.displayed_seconds = seconds;
+        char text[6];
+        lv_snprintf(text, sizeof(text), "%02u:%02u",
+                    (unsigned)(seconds / 60), (unsigned)(seconds % 60));
+        lv_label_set_text(widgets.time, text);
+        lv_label_set_text(widgets.time_shadow, text);
+    }
+
+    uint32_t next_frame = MASCOT_FRAME_MS - elapsed % MASCOT_FRAME_MS;
+    uint32_t next_second = remaining - (seconds - 1) * 1000;
+    lv_timer_set_period(flow.timer, LV_MIN(next_frame, next_second));
+}
+
+static void show_stretch_controls(bool running)
+{
+    bool preparing = flow.phase == BREAK_STRETCH_READY;
+    lv_obj_set_disabled(widgets.pause, preparing);
+    lv_obj_set_disabled(widgets.reset, preparing);
+    lv_obj_set_hidden(widgets.play, running);
+    lv_obj_set_hidden(widgets.pause, !running);
+    menu_refresh_items();
+}
+
+static void pause_stretch(void)
+{
+    flow.paused_elapsed = lv_tick_elaps(flow.phase_started);
+    lv_timer_pause(flow.timer);
+    show_stretch_cue(NULL);
+    update_stretch(flow.paused_elapsed);
+    if (flow.phase == BREAK_STRETCH) show_stretch_controls(false);
+}
+
+static void resume_stretch(void)
+{
+    flow.phase_started = lv_tick_get() - flow.paused_elapsed;
+    lv_timer_reset(flow.timer);
+    lv_timer_resume(flow.timer);
+    show_stretch_controls(true);
+}
+
+static void reset_stretch(void)
+{
+    show_stretch_cue(NULL);
+    flow.paused_elapsed = 0;
+    flow.displayed_seconds = 0;
+    begin_phase(BREAK_STRETCH, MASCOT_FRAME_MS);
+    update_stretch(0);
+}
+
+static void update_stretch_ready(uint32_t elapsed)
+{
+    uint32_t step = elapsed / 1000;
+    if (step < MENU_ARRAYLEN(stretch_count_in)) {
+        show_stretch_cue(stretch_count_in[step]);
+        lv_timer_set_period(flow.timer, 1000 - elapsed % 1000);
+        return;
+    }
+
+    /* Chỉ tính 30 giây từ GO! Chuyển focus sang Pause trước khi hiện chữ. */
+    reset_stretch();
+    show_stretch_controls(true);
+    show_stretch_cue("GO!");
+}
+
+static void select_break(lv_obj_t *choice)
+{
+    if (flow.phase != BREAK_WAITING) return;
+
+    /* Encoder có thể được xử lý trước timer ở đúng thời điểm hết hạn. */
+    if (lv_tick_elaps(flow.phase_started) >= CHOICE_WAIT_MS) choice = widgets.relax;
+    if (choice == widgets.stretch) {
+        /* Giữ overlay mở để các animation Home vẫn tạm dừng. */
+        begin_phase(BREAK_STRETCH_READY, 1000);
+        stop_choice_animation(widgets.stretch);
+        lv_obj_set_hidden(widgets.choices, true);
+        lv_image_set_src(widgets.mascot, *mascot_frames[0]);
+        update_stretch_ready(0);
+        lv_obj_set_hidden(widgets.scene, false);
+        lv_obj_set_hidden(widgets.panel, false);
+        show_stretch_controls(true);
+    } else {
+        finish_break();
+    }
+    /* Giữ giao ước LV_EVENT_READY của overlay: param là nút đã chọn. */
+    lv_obj_send_event(widgets.overlay, LV_EVENT_READY, choice);
+}
+
+static void select_stretch(void) { select_break(widgets.stretch); }
+static void select_relax(void) { select_break(widgets.relax); }
+
+static void on_break_back(void)
+{
+    if (flow.phase == BREAK_STRETCH_READY || flow.phase == BREAK_STRETCH) finish_break();
+    else select_relax();
+}
+
+static const menu_item_t break_items[] = {
+    { "btn_transition_stretch", MENU_LEVEL_NONE, MENU_CTX_NONE, select_stretch },
+    { "btn_transition_relax",   MENU_LEVEL_NONE, MENU_CTX_NONE, select_relax },
+    /* Khi đếm 3–2–1, encoder vẫn nhận Back nhưng nhấn ngắn không bỏ qua. */
+    { "stretch_time_start",     MENU_LEVEL_NONE, MENU_CTX_NONE, NULL },
+    { "btn_stretch_play",       MENU_LEVEL_NONE, MENU_CTX_NONE, resume_stretch },
+    { "btn_stretch_pause",      MENU_LEVEL_NONE, MENU_CTX_NONE, pause_stretch },
+    { "btn_stretch_reset",      MENU_LEVEL_NONE, MENU_CTX_NONE, reset_stretch },
+};
+
+static const level_view_t view_break = {
+    .screen = MENU_SCREEN_HOME,
+    .items = break_items,
+    .item_count = MENU_ARRAYLEN(break_items),
+    .on_back = on_break_back,
+};
+
+/* ── Hiệu ứng và đếm ngược ── */
 static void animate_banner_exit(int32_t elapsed)
 {
     /* Trượt về vị trí ban đầu của XML, tăng tốc theo bình phương thời gian. */
@@ -248,6 +416,14 @@ static void break_tick(lv_timer_t *timer)
             update_countdown(elapsed);
             break;
 
+        case BREAK_STRETCH_READY:
+            update_stretch_ready(elapsed);
+            break;
+
+        case BREAK_STRETCH:
+            update_stretch(elapsed);
+            break;
+
         case BREAK_CLOSED:
             break;
     }
@@ -270,18 +446,12 @@ void break_action_show(void)
 /* ── Liên kết với component transition_overlay của LVGL Pro ── */
 esp_err_t break_action_init(void)
 {
-    widgets.overlay = menu_widget("focus_complete_overlay");
-    if (widgets.overlay == NULL) 
-    {
-        ESP_LOGE(TAG, "Missing focus_complete_overlay");
-        return ESP_ERR_NOT_FOUND;
-    }
-
     const struct 
     {
         const char *name;
         lv_obj_t **target;
     } bindings[] = {
+        { "focus_complete_overlay", &widgets.overlay    },
         { "completion_content",     &widgets.banner     },
         { "banner_left",            &widgets.left       },
         { "banner_right",           &widgets.right      },
@@ -293,13 +463,21 @@ esp_err_t break_action_init(void)
         { "btn_transition_stretch", &widgets.stretch    },
         { "btn_transition_relax",   &widgets.relax      },
         { "label_auto_relax",       &widgets.countdown  },
+        { "panel_stretch",          &widgets.panel      },
+        { "stretch_time_start",     &widgets.cue        },
+        { "stretch_time_start_shadow", &widgets.cue_shadow },
+        { "stretch_time",           &widgets.time       },
+        { "stretch_time_shadow",    &widgets.time_shadow },
+        { "btn_stretch_play",       &widgets.play       },
+        { "btn_stretch_pause",      &widgets.pause      },
+        { "btn_stretch_reset",      &widgets.reset      },
     };
     for (size_t i = 0; i < MENU_ARRAYLEN(bindings); ++i) 
     {
-        *bindings[i].target = lv_obj_find_by_name(widgets.overlay, bindings[i].name);
+        *bindings[i].target = menu_widget(bindings[i].name);
         if (!*bindings[i].target) 
         {
-            ESP_LOGE(TAG, "Missing overlay widget: %s", bindings[i].name);
+            ESP_LOGE(TAG, "Missing break widget: %s", bindings[i].name);
             return ESP_ERR_NOT_FOUND;
         }
     }
@@ -313,6 +491,22 @@ esp_err_t break_action_init(void)
     widgets.left_exit_x = lv_obj_get_style_translate_x(widgets.left, LV_PART_MAIN);
     widgets.right_exit_x = lv_obj_get_style_translate_x(widgets.right, LV_PART_MAIN);
 
+    /* XML đặt panel trước overlay. Đưa lên trên nền Stretch, giữ nguyên parent. */
+    lv_obj_set_hidden(widgets.panel, true);
+    lv_obj_move_to_index(widgets.panel, -1);
+    widgets.scene = lv_image_create(widgets.overlay);
+    if (!widgets.scene) return ESP_ERR_NO_MEM;
+    lv_obj_set_name_static(widgets.scene, "stretch_scene");
+    lv_obj_set_scrollable(widgets.scene, false);
+    lv_obj_set_hidden(widgets.scene, true);
+    lv_image_set_src(widgets.scene, &stretch_background);
+    widgets.mascot = lv_image_create(widgets.scene);
+    if (!widgets.mascot) return ESP_ERR_NO_MEM;
+    /* Khung 128×240, chân nhân vật nằm giữa thảm trên nền 480×320. */
+    lv_obj_set_pos(widgets.mascot, 192, 48);
+
+    lv_obj_set_scrollable(widgets.cue, false);
+
     flow.timer = lv_timer_create(break_tick, LV_DEF_REFR_PERIOD, NULL);
     if (!flow.timer) return ESP_ERR_NO_MEM;
     lv_timer_pause(flow.timer);
@@ -320,7 +514,7 @@ esp_err_t break_action_init(void)
     lv_obj_t *buttons[] = { widgets.stretch, widgets.relax };
     for (size_t i = 0; i < MENU_ARRAYLEN(buttons); ++i) {
         lv_obj_t *button = buttons[i];
-        lv_obj_set_style_text_color(button, lv_color_hex(0x62ffbd), LV_STATE_FOCUSED);
+        lv_obj_set_style_text_color(button, lv_color_hex(0x22e2f8), LV_STATE_FOCUSED);
         if (!lv_obj_add_event_cb(button, on_choice_focus_changed, LV_EVENT_FOCUSED, NULL) ||
             !lv_obj_add_event_cb(button, on_choice_focus_changed, LV_EVENT_DEFOCUSED, NULL)) {
             break_action_deinit();
@@ -333,10 +527,17 @@ esp_err_t break_action_init(void)
 
 void break_action_deinit(void)
 {
-    if (!flow.timer) return;
-    if (flow.phase != BREAK_CLOSED) close_overlay();
-    lv_obj_remove_event_cb(widgets.stretch, on_choice_focus_changed);
-    lv_obj_remove_event_cb(widgets.relax, on_choice_focus_changed);
-    lv_timer_delete(flow.timer);
-    flow.timer = NULL;
+    if (flow.timer) {
+        if (flow.phase != BREAK_CLOSED) close_overlay();
+        lv_obj_remove_event_cb(widgets.stretch, on_choice_focus_changed);
+        lv_obj_remove_event_cb(widgets.relax, on_choice_focus_changed);
+        lv_timer_delete(flow.timer);
+        flow.timer = NULL;
+    }
+    /* Có thể khởi tạo lại menu trên cùng màn Home sau lỗi đăng ký. */
+    if (widgets.scene) {
+        lv_obj_delete(widgets.scene);
+        widgets.scene = NULL;
+        widgets.mascot = NULL;
+    }
 }
