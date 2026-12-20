@@ -54,6 +54,11 @@ void menu_refresh_items(void);  /* cập nhật group sau khi đổi nút ẩn/h
 bool menu_push_level(menu_level_t level, menu_ctx_t ctx);
 void menu_pop_level(void);
 
+/* Thanh thời gian còn lại dùng chung cho Focus, Auto-relax và Stretch. */
+lv_obj_t *menu_progress_create(lv_obj_t *panel, const char *name, int32_t y);
+/* Trả về số ms đến khi đổi vạch hoặc đổi giây, hoặc 0 nếu đã hết giờ. */
+uint32_t menu_progress_update(lv_obj_t *bar, uint32_t remaining_ms, uint32_t duration_ms);
+
 /* ── Các module action (mỗi nhánh/tầng menutree một file) ── */
 esp_err_t navbar_action_init(void);    /* LEVEL_MAIN: nav bar — điểm vào chung */
 esp_err_t home_action_init(void);      /* nhánh HOME: popup + phiên focus */

@@ -9,8 +9,7 @@
 static const char *TAG = "HOME_ACT";
 
 enum {
-    SESSION_MS = 5 * 1000,  /* Thời lượng demo hiện tại. */
-    COUNTDOWN_TICK_MS = 200,
+    SESSION_MS = 5 * 1 * 1000,  /* Thời lượng demo hiện tại. */
 };
 
 typedef struct {
@@ -18,6 +17,7 @@ typedef struct {
     lv_obj_t *play;
     lv_obj_t *pause;
     lv_obj_t *reset;
+    lv_obj_t *progress;
     lv_obj_t *labels[3];
     uint32_t remaining_ms;
     uint32_t started_at;
@@ -78,6 +78,9 @@ static uint32_t time_left(void)
 
 static void display_time(uint32_t ms)
 {
+    uint32_t next_update = menu_progress_update(session.progress, ms, SESSION_MS);
+    if (next_update) lv_timer_set_period(session.timer, next_update);
+
     uint32_t seconds = (ms + 999) / 1000;
     if (seconds == session.displayed_seconds) return;
 
@@ -101,6 +104,7 @@ static void set_running(bool running)
 
     if (running) {
         session.started_at = lv_tick_get();
+        lv_timer_reset(session.timer);
         lv_timer_resume(session.timer);
     } else {
         lv_timer_pause(session.timer);
@@ -153,6 +157,7 @@ static void action_reset(void)
     }
     session.remaining_ms = SESSION_MS;
     session.started_at = lv_tick_get();
+    lv_timer_reset(session.timer);
     display_time(session.remaining_ms);
 }
 
@@ -184,7 +189,11 @@ esp_err_t home_action_init(void)
         }
     }
 
-    session.timer = lv_timer_create(countdown_tick, COUNTDOWN_TICK_MS, NULL); // countdown_tick is called every COUNTDOWN_TICK_MS ms
+    /* Phủ đúng thanh 70% có sẵn trong focus_parent.png tại (13, 109). */
+    session.progress = menu_progress_create(lv_obj_get_parent(session.play), "focus_progress", 109);
+    if (!session.progress) return ESP_ERR_NO_MEM;
+
+    session.timer = lv_timer_create(countdown_tick, SESSION_MS, NULL);
     if (session.timer == NULL) return ESP_ERR_NO_MEM;
     lv_timer_pause(session.timer);
     session.remaining_ms = SESSION_MS;
@@ -202,5 +211,6 @@ void home_action_deinit(void)
     if (session.timer != NULL) {
         lv_timer_delete(session.timer);
     }
+    if (session.progress) lv_obj_delete(session.progress);
     session = (focus_session_t){0};
 }

@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS "menu_frame.c" "menu_navbar_action.c" "menu_home_action.c"
-         "menu_break_action.c" "idle_screen.c"
+         "menu_break_action.c" "menu_progress.c" "idle_screen.c"
     INCLUDE_DIRS "."
     PRIV_INCLUDE_DIRS "../DESKMOO_UI"
     REQUIRES lvgl__lvgl
@@ -31,3 +31,18 @@ add_custom_command(
     VERBATIM
 )
 target_sources(${COMPONENT_LIB} PRIVATE "${stretch_packed}")
+
+set(progress_dir "${CMAKE_CURRENT_LIST_DIR}/../DESKMOO_UI/images/progress_bar")
+set(progress_packer "${CMAKE_CURRENT_LIST_DIR}/../../tool/pack_progress_bar.py")
+set(progress_packed "${CMAKE_CURRENT_BINARY_DIR}/progress_frames.c")
+foreach(percent RANGE 0 100 10)
+    list(APPEND progress_pngs "${progress_dir}/${percent}.png")
+endforeach()
+add_custom_command(
+    OUTPUT "${progress_packed}"
+    COMMAND "${image_python}" "${progress_packer}" "${progress_dir}" "${progress_packed}"
+    DEPENDS "${progress_packer}" ${progress_pngs}
+    COMMENT "Packing shared countdown progress bar frames"
+    VERBATIM
+)
+target_sources(${COMPONENT_LIB} PRIVATE "${progress_packed}")
