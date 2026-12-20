@@ -202,7 +202,6 @@ void menu_key_event(menu_event_t event)
  * ═══════════════════════════════════════════════════════════════════ */
 static void read_encoder(lv_indev_t *indev, lv_indev_data_t *data)
 {
-    (void)indev;
     int16_t diff = encoder_driver_get_diff();
     bool pressed = encoder_driver_is_pressed();
 
@@ -214,6 +213,10 @@ static void read_encoder(lv_indev_t *indev, lv_indev_data_t *data)
         pressed = false;
     }
 
+    if (diff || (pressed && lv_indev_get_state(indev) == LV_INDEV_STATE_RELEASED)) {
+        const level_view_t *view = current_view();
+        if (view && view->on_encoder_activity && view->on_encoder_activity(pressed)) diff = 0;
+    }
     data->enc_diff = diff;
     data->key = LV_KEY_ENTER;
     data->state = pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;

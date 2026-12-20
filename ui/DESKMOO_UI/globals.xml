@@ -472,6 +472,16 @@
 			src_path="images/popup/home/skip_highlight.png"
 			color_format="i2"
 		/>
+		<data
+			name="relax_parent"
+			src_path="images/popup/home/relax_parent.png"
+			color_format="i4"
+		/>
+		<data
+			name="relax_parent_mini"
+			src_path="images/popup/home/relax_parent_mini.png"
+			color_format="i4"
+		/>
 	</images>
 
 	<!-- HOME STRETCH POPUP Panel -->

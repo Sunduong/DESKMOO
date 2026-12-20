@@ -188,6 +188,8 @@ extern const void * relax_box_animation11;
 extern const void * stretch_parent;
 extern const void * skip;
 extern const void * skip_highlight;
+extern const void * relax_parent;
+extern const void * relax_parent_mini;
 
 /*----------------
  * Subjects

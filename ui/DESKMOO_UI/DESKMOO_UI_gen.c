@@ -245,6 +245,10 @@ const void * skip = NULL;
 extern const void * skip_data;
 const void * skip_highlight = NULL;
 extern const void * skip_highlight_data;
+const void * relax_parent = NULL;
+extern const void * relax_parent_data;
+const void * relax_parent_mini = NULL;
+extern const void * relax_parent_mini_data;
 
 /*----------------
  * Global styles
@@ -674,6 +678,14 @@ void DESKMOO_UI_init_gen(const char * asset_path)
         if (!skip_highlight) {
             skip_highlight = &skip_highlight_data;
         }
+        /* relax_parent */
+        if (!relax_parent) {
+            relax_parent = &relax_parent_data;
+        }
+        /* relax_parent_mini */
+        if (!relax_parent_mini) {
+            relax_parent_mini = &relax_parent_mini_data;
+        }
     }
     #endif
 
@@ -816,6 +828,8 @@ void DESKMOO_UI_init_gen(const char * asset_path)
     lv_xml_register_image(NULL, "stretch_parent", stretch_parent);
     lv_xml_register_image(NULL, "skip", skip);
     lv_xml_register_image(NULL, "skip_highlight", skip_highlight);
+    lv_xml_register_image(NULL, "relax_parent", relax_parent);
+    lv_xml_register_image(NULL, "relax_parent_mini", relax_parent_mini);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0

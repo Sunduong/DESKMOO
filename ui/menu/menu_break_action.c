@@ -6,10 +6,12 @@
 
 #include "DESKMOO_UI.h"
 #include "esp_log.h"
+#include <string.h>
 
 static const char *TAG = "BREAK";
 
 LV_IMAGE_DECLARE(stretch_background);
+LV_IMAGE_DECLARE(relax_background);
 
 enum {
     BANNER_HOLD_MS = 2000,
@@ -23,6 +25,11 @@ enum {
     MASCOT_FRAME_MS = 300,
     STRETCH_GO_MS = 1000,
     STRETCH_MS = 30 * 1000,
+    RELAX_MS = 5 * 60 * 1000,
+    RELAX_IDLE_MS = 3000,
+    RELAX_FOLD_MS = 200,
+    RELAX_EDGE_PX = 9,
+    RELAX_MIN_FULL_H = 82,   /* Tiêu đề, đồng hồ và viền dưới */
 };
 
 /* LVGL Pro gán các con trỏ ảnh khi DESKMOO_UI_init() chạy. */
@@ -58,6 +65,7 @@ typedef enum {
     BREAK_WAITING,
     BREAK_STRETCH_READY,
     BREAK_STRETCH,
+    BREAK_RELAX,
 } break_phase_t;
 
 
@@ -77,7 +85,8 @@ widgets.overlay
 │   ├── widgets.relax
 │   ├── widgets.countdown
 │   └── widgets.auto_relax_progress
-└── widgets.scene
+├── widgets.relax_scene
+└── widgets.stretch_scene
     └── widgets.mascot
 
 widgets.panel (cùng cấp với overlay trên Home)
@@ -100,7 +109,8 @@ static struct {
     lv_obj_t *relax;
     lv_obj_t *countdown;
     lv_obj_t *auto_relax_progress;
-    lv_obj_t *scene;
+    lv_obj_t *stretch_scene;
+    lv_obj_t *relax_scene;
     lv_obj_t *mascot;
     lv_obj_t *panel;
     lv_obj_t *cue;
@@ -116,6 +126,15 @@ static struct {
     int32_t left_exit_x;
     int32_t right_exit_x;
 } widgets;
+
+static struct {
+    lv_obj_t *full, *mini, *edge;
+    lv_obj_t *time, *shadow, *mini_time, *mini_shadow;
+    lv_obj_t *play, *pause, *reset, *paused, *progress;
+    int32_t full_h, mini_h, height;
+    uint32_t last_input;
+    bool compact;
+} relax;
 
 static struct {
     lv_timer_t *timer;
@@ -178,23 +197,30 @@ static void begin_phase(break_phase_t phase, uint32_t period)
     lv_timer_reset(flow.timer);
 }
 
-static void show_stretch_scene(bool visible)
+static void show_break_scene(lv_obj_t *scene)
 {
     /* Chừa thanh giờ của Home, giữ nguyên tọa độ nền và mascot trên LCD. */
-    int32_t height = visible ? lv_obj_get_content_height(lv_obj_get_parent(widgets.overlay)) - widgets.top_nav_height
-                             : lv_pct(100);
+    int32_t height = scene ? lv_obj_get_content_height(lv_obj_get_parent(widgets.overlay)) - widgets.top_nav_height
+                           : lv_pct(100);
     lv_obj_set_height(widgets.overlay, height);
-    lv_obj_set_hidden(widgets.scene, !visible);
-    lv_obj_set_hidden(widgets.panel, !visible);
+    lv_obj_set_hidden(widgets.relax_scene, scene != widgets.relax_scene);
+    lv_obj_set_hidden(widgets.stretch_scene, scene != widgets.stretch_scene);
+    lv_obj_set_hidden(widgets.panel, scene != widgets.stretch_scene);
 }
+
+static void set_relax_height(void *obj, int32_t height);
+static void start_relax(void);
 
 static void close_overlay(void)
 {
     lv_timer_pause(flow.timer);
+    lv_anim_delete(relax.full, set_relax_height);
+    lv_obj_set_hidden(relax.full, true);
+    lv_obj_set_hidden(relax.mini, true);
     flow.phase = BREAK_CLOSED;
     stop_choice_animation(widgets.stretch);
     stop_choice_animation(widgets.relax);
-    show_stretch_scene(false);
+    show_break_scene(NULL);
     lv_subject_set_int(subject_focus_complete, 0);
 }
 
@@ -233,7 +259,7 @@ static void update_stretch(uint32_t elapsed)
     uint32_t remaining = elapsed < STRETCH_MS ? STRETCH_MS - elapsed : 0;
     uint32_t next_update = menu_progress_update(widgets.stretch_progress, remaining, STRETCH_MS);
     if (remaining == 0) {
-        finish_break();
+        start_relax();
         return;
     }
 
@@ -310,23 +336,156 @@ static void update_stretch_ready(uint32_t elapsed)
     show_stretch_cue("GO!");
 }
 
+/* Thu phần thân từ dưới lên, giữ viền và chữ ở độ phân giải gốc.
+ * Khi không còn đủ chỗ cho tiêu đề và giờ, chuyển sang ảnh mini. */
+static void set_relax_height(void *obj, int32_t height)
+{
+    lv_obj_t *full = obj;
+    relax.height = height;
+    bool mini = height < RELAX_MIN_FULL_H;
+    bool swap = mini != lv_obj_is_hidden(full);
+    if (mini) {
+        lv_obj_set_style_translate_y(relax.mini, height - relax.mini_h, 0);
+    } else {
+        lv_obj_set_height(full, height);
+        lv_obj_set_hidden(relax.edge, height == relax.full_h);
+        int32_t dy = lv_map(height, RELAX_MIN_FULL_H, relax.full_h, -20, 0);
+        lv_obj_set_style_translate_y(relax.time, dy, 0);
+        lv_obj_set_style_translate_y(relax.shadow, dy, 0);
+        lv_obj_set_hidden(relax.paused, height != relax.full_h || !lv_timer_get_paused(flow.timer));
+    }
+    if (swap) {
+        lv_obj_set_hidden(full, mini);
+        lv_obj_set_hidden(relax.mini, !mini);
+        menu_refresh_items();
+    }
+}
+
+static void fold_relax(bool compact)
+{
+    if (compact == relax.compact) return;
+    relax.compact = compact;
+    /* Không để Reset nhận nhấn ngắn khi hai nút đã khuất. */
+    if (compact && menu_get_focused() == relax.reset) lv_group_focus_obj(relax.pause);
+    int32_t target = compact ? relax.mini_h : relax.full_h;
+    lv_anim_delete(relax.full, set_relax_height);
+    if (relax.height == target) return;
+    lv_anim_t anim;
+    lv_anim_init(&anim);
+    lv_anim_set_var(&anim, relax.full);
+    lv_anim_set_exec_cb(&anim, set_relax_height);
+    lv_anim_set_values(&anim, relax.height, target);
+    lv_anim_set_duration(&anim, RELAX_FOLD_MS);
+    lv_anim_set_path_cb(&anim, lv_anim_path_ease_in_out);
+    if (!lv_anim_start(&anim)) set_relax_height(relax.full, target);
+}
+
+static bool on_break_input(bool pressed)
+{
+    if (flow.phase != BREAK_RELAX) return false;
+    relax.last_input = lv_tick_get();
+    bool opening = relax.compact || relax.height != relax.full_h;
+    /* Giữ nguyên panel nhận nhấn cho đến khi nhả: đổi group giữa chừng
+     * sẽ làm menu_refresh_items() bỏ qua lần nhả này. */
+    fold_relax(pressed && lv_obj_is_hidden(relax.full));
+    return pressed || opening;
+}
+
+static void update_relax(uint32_t elapsed)
+{
+    uint32_t remaining = elapsed < RELAX_MS ? RELAX_MS - elapsed : 0;
+    uint32_t next = menu_progress_update(relax.progress, remaining, RELAX_MS);
+    if (!remaining) {
+        finish_break();
+        return;
+    }
+    uint32_t seconds = (remaining + 999) / 1000;
+    if (flow.displayed_seconds != seconds) {
+        flow.displayed_seconds = seconds;
+        char text[6];
+        lv_snprintf(text, sizeof(text), "%02u:%02u", (unsigned)(seconds / 60), (unsigned)(seconds % 60));
+        lv_label_set_text(relax.time, text);
+        lv_label_set_text(relax.shadow, text);
+        lv_label_set_text(relax.mini_time, text);
+        lv_label_set_text(relax.mini_shadow, text);
+    }
+    if (!relax.compact && !lv_timer_get_paused(flow.timer)) {
+        uint32_t idle = lv_tick_elaps(relax.last_input);
+        if (idle < RELAX_IDLE_MS) next = LV_MIN(next, RELAX_IDLE_MS - idle);
+        else if (!lv_obj_has_state(relax.pause, LV_STATE_PRESSED) &&
+                 !lv_obj_has_state(relax.reset, LV_STATE_PRESSED)) fold_relax(true);
+    }
+    lv_timer_set_period(flow.timer, next);
+}
+
+static void show_relax_controls(bool running)
+{
+    lv_obj_set_hidden(relax.play, running);
+    lv_obj_set_hidden(relax.pause, !running);
+    lv_obj_set_hidden(relax.paused, running || relax.height != relax.full_h);
+    menu_refresh_items();
+}
+
+static void pause_relax(void)
+{
+    if (lv_timer_get_paused(flow.timer)) return;
+    flow.paused_elapsed = lv_tick_elaps(flow.phase_started);
+    lv_timer_pause(flow.timer);
+    update_relax(flow.paused_elapsed);
+    if (flow.phase != BREAK_RELAX) return;
+    fold_relax(false);
+    show_relax_controls(false);
+}
+
+static void resume_relax(void)
+{
+    relax.last_input = lv_tick_get();
+    flow.phase_started = relax.last_input - flow.paused_elapsed;
+    lv_timer_reset(flow.timer);
+    lv_timer_resume(flow.timer);
+    show_relax_controls(true);
+}
+
+static void reset_relax(void)
+{
+    flow.paused_elapsed = 0;
+    flow.displayed_seconds = 0;
+    begin_phase(BREAK_RELAX, 1000);
+    relax.last_input = flow.phase_started;
+    update_relax(0);
+}
+
+/* Dùng chung cho chọn Relax, tự chọn sau 10 giây và tập Stretch xong. */
+static void start_relax(void)
+{
+    show_break_scene(widgets.relax_scene);
+    relax.compact = false;
+    lv_obj_set_hidden(relax.full, false);
+    /* Pause có thể được xử lý đúng lúc hết giờ Stretch. */
+    lv_timer_resume(flow.timer);
+    set_relax_height(relax.full, relax.full_h);
+    reset_relax();
+    show_relax_controls(true);
+}
+
 static void select_break(lv_obj_t *choice)
 {
     if (flow.phase != BREAK_WAITING) return;
 
     /* Encoder có thể được xử lý trước timer ở đúng thời điểm hết hạn. */
     if (lv_tick_elaps(flow.phase_started) >= CHOICE_WAIT_MS) choice = widgets.relax;
+    /* Giữ overlay mở để các animation Home vẫn tạm dừng. */
+    stop_choice_animation(widgets.stretch);
+    stop_choice_animation(widgets.relax);
+    lv_obj_set_hidden(widgets.choices, true);
     if (choice == widgets.stretch) {
-        /* Giữ overlay mở để các animation Home vẫn tạm dừng. */
         begin_phase(BREAK_STRETCH_READY, 1000);
-        stop_choice_animation(widgets.stretch);
-        lv_obj_set_hidden(widgets.choices, true);
         lv_image_set_src(widgets.mascot, *mascot_frames[0]);
         update_stretch_ready(0);
-        show_stretch_scene(true);
+        show_break_scene(widgets.stretch_scene);
         show_stretch_controls(true);
     } else {
-        finish_break();
+        start_relax();
     }
     /* Giữ giao ước LV_EVENT_READY của overlay: param là nút đã chọn. */
     lv_obj_send_event(widgets.overlay, LV_EVENT_READY, choice);
@@ -337,13 +496,17 @@ static void select_relax(void) { select_break(widgets.relax); }
 
 static void on_break_back(void)
 {
-    if (flow.phase == BREAK_STRETCH_READY || flow.phase == BREAK_STRETCH) finish_break();
+    if (flow.phase == BREAK_STRETCH_READY || flow.phase == BREAK_STRETCH || flow.phase == BREAK_RELAX) finish_break();
     else select_relax();
 }
 
 static const menu_item_t break_items[] = {
     { "btn_transition_stretch", MENU_LEVEL_NONE, MENU_CTX_NONE, select_stretch },
     { "btn_transition_relax",   MENU_LEVEL_NONE, MENU_CTX_NONE, select_relax },
+    { "panel_relax_mini",       MENU_LEVEL_NONE, MENU_CTX_NONE, pause_relax },
+    { "btn_relax_play",         MENU_LEVEL_NONE, MENU_CTX_NONE, resume_relax },
+    { "btn_relax_pause",        MENU_LEVEL_NONE, MENU_CTX_NONE, pause_relax },
+    { "btn_relax_reset",        MENU_LEVEL_NONE, MENU_CTX_NONE, reset_relax },
     /* Khi đếm 3–2–1, encoder vẫn nhận Back nhưng nhấn ngắn không bỏ qua. */
     { "stretch_time_start",     MENU_LEVEL_NONE, MENU_CTX_NONE, NULL },
     { "btn_stretch_play",       MENU_LEVEL_NONE, MENU_CTX_NONE, resume_stretch },
@@ -356,6 +519,7 @@ static const level_view_t view_break = {
     .items = break_items,
     .item_count = MENU_ARRAYLEN(break_items),
     .on_back = on_break_back,
+    .on_encoder_activity = on_break_input,
 };
 
 /* ── Hiệu ứng và đếm ngược ── */
@@ -445,6 +609,9 @@ static void break_tick(lv_timer_t *timer)
             update_stretch(elapsed);
             break;
 
+        case BREAK_RELAX:
+            update_relax(elapsed);
+            break;
         case BREAK_CLOSED:
             break;
     }
@@ -465,6 +632,71 @@ void break_action_show(void)
 }
 
 /* ── Liên kết với component transition_overlay của LVGL Pro ── */
+static lv_obj_t *create_break_scene(const char *name, const lv_image_dsc_t *background)
+{
+    lv_obj_t *scene = lv_image_create(widgets.overlay);
+    if (!scene) return NULL;
+    lv_obj_set_name_static(scene, name);
+    lv_obj_set_scrollable(scene, false);
+    lv_obj_set_hidden(scene, true);
+    lv_image_set_src(scene, background);
+    lv_obj_set_align(scene, LV_ALIGN_BOTTOM_MID);
+    return scene;
+}
+
+static esp_err_t init_relax_panel(void)
+{
+    lv_image_header_t header;
+    if (lv_image_decoder_get_info(lv_image_get_src(relax.mini), &header) != LV_RESULT_OK)
+        return ESP_ERR_NOT_FOUND;
+    relax.mini_h = header.h;
+    if (lv_image_decoder_get_info(lv_image_get_src(relax.full), &header) != LV_RESULT_OK)
+        return ESP_ERR_NOT_FOUND;
+    relax.full_h = header.h;
+    lv_obj_move_to_index(relax.full, -1);
+    lv_obj_move_to_index(relax.mini, -1);
+    lv_image_set_inner_align(relax.full, LV_IMAGE_ALIGN_TOP_LEFT);
+    lv_obj_set_scrollable(relax.full, false);
+    lv_obj_set_scrollable(relax.mini, false);
+
+    /* Hai lớp tiêu đề không có tên trong XML. Chừa khoảng trống sau quai tách. */
+    uint32_t count = lv_obj_get_child_count_by_type(relax.full, &lv_label_class);
+    for (uint32_t i = 0; i < count; i++) {
+        lv_obj_t *label = lv_obj_get_child_by_type(relax.full, i, &lv_label_class);
+        if (strcmp(lv_label_get_text(label), "RELAX") == 0)
+            lv_obj_set_style_translate_x(label, 7, 0);
+    }
+
+    /* Bản xuất hiện tại dùng lại chiều cao và tọa độ chữ của panel lớn. */
+    lv_obj_set_height(relax.mini, relax.mini_h);
+    lv_obj_t *labels[] = { relax.mini_time, relax.mini_shadow };
+    for (size_t i = 0; i < MENU_ARRAYLEN(labels); i++) {
+        lv_obj_set_style_text_font(labels[i], latin_font_large_monospaced, 0);
+        lv_obj_set_style_text_letter_space(labels[i], -1, 0);
+        int32_t offset = i == 0 ? 0 : 2;
+        lv_obj_align(labels[i], LV_ALIGN_LEFT_MID, 38 + offset, offset - 1);
+    }
+
+    relax.progress = menu_progress_create(relax.full, "relax_progress", 109);
+    if (!relax.progress) return ESP_ERR_NO_MEM;
+    relax.paused = lv_label_create(relax.full);
+    if (!relax.paused) return ESP_ERR_NO_MEM;
+    lv_label_set_text_static(relax.paused, "PAUSED");
+    lv_obj_set_style_text_font(relax.paused, latin_font_large_monospaced, 0);
+    lv_obj_set_style_text_letter_space(relax.paused, -1, 0);
+    lv_obj_set_style_text_color(relax.paused, lv_color_white(), 0);
+    lv_obj_align(relax.paused, LV_ALIGN_TOP_MID, 0, 42);
+
+    /* Cắt viền dưới từ ảnh có sẵn để giữ nguyên góc pixel khi co khung. */
+    relax.edge = lv_image_create(relax.full);
+    if (!relax.edge) return ESP_ERR_NO_MEM;
+    lv_image_set_src(relax.edge, lv_image_get_src(relax.mini));
+    lv_image_set_inner_align(relax.edge, LV_IMAGE_ALIGN_BOTTOM_LEFT);
+    lv_obj_set_height(relax.edge, RELAX_EDGE_PX);
+    lv_obj_set_align(relax.edge, LV_ALIGN_BOTTOM_MID);
+    return ESP_OK;
+}
+
 esp_err_t break_action_init(void)
 {
     const struct 
@@ -492,6 +724,15 @@ esp_err_t break_action_init(void)
         { "btn_stretch_play",       &widgets.play       },
         { "btn_stretch_pause",      &widgets.pause      },
         { "btn_stretch_reset",      &widgets.reset      },
+        { "panel_relax",            &relax.full          },
+        { "panel_relax_mini",       &relax.mini          },
+        { "relax_time",             &relax.time          },
+        { "relax_time_shadow",      &relax.shadow        },
+        { "relax_time_mini",        &relax.mini_time     },
+        { "relax_time_mini_shadow", &relax.mini_shadow   },
+        { "btn_relax_play",         &relax.play          },
+        { "btn_relax_pause",        &relax.pause         },
+        { "btn_relax_reset",        &relax.reset         },
     };
     for (size_t i = 0; i < MENU_ARRAYLEN(bindings); ++i) 
     {
@@ -522,15 +763,12 @@ esp_err_t break_action_init(void)
     /* XML đặt panel trước overlay. Đưa lên trên nền Stretch, giữ nguyên parent. */
     lv_obj_set_hidden(widgets.panel, true);
     lv_obj_move_to_index(widgets.panel, -1);
-    widgets.scene = lv_image_create(widgets.overlay);
-    if (!widgets.scene) return ESP_ERR_NO_MEM;
-    lv_obj_set_name_static(widgets.scene, "stretch_scene");
-    lv_obj_set_scrollable(widgets.scene, false);
-    lv_obj_set_hidden(widgets.scene, true);
-    lv_image_set_src(widgets.scene, &stretch_background);
     lv_obj_set_align(widgets.overlay, LV_ALIGN_BOTTOM_MID);
-    lv_obj_set_align(widgets.scene, LV_ALIGN_BOTTOM_MID);
-    widgets.mascot = lv_image_create(widgets.scene);
+    widgets.relax_scene = create_break_scene("relax_scene", &relax_background);
+    if (!widgets.relax_scene) return ESP_ERR_NO_MEM;
+    widgets.stretch_scene = create_break_scene("stretch_scene", &stretch_background);
+    if (!widgets.stretch_scene) return ESP_ERR_NO_MEM;
+    widgets.mascot = lv_image_create(widgets.stretch_scene);
     if (!widgets.mascot) return ESP_ERR_NO_MEM;
     /* Khung 128×240, chân nhân vật nằm giữa thảm trên nền 480×320. */
     lv_obj_set_pos(widgets.mascot, 192, 48);
@@ -547,6 +785,9 @@ esp_err_t break_action_init(void)
     widgets.stretch_progress = menu_progress_create(widgets.panel, "stretch_progress", 122);
     if (!widgets.stretch_progress) return ESP_ERR_NO_MEM;
     lv_obj_set_hidden(widgets.stretch_progress, true);
+
+    esp_err_t err = init_relax_panel();
+    if (err != ESP_OK) return err;
 
     flow.timer = lv_timer_create(break_tick, LV_DEF_REFR_PERIOD, NULL);
     if (!flow.timer) return ESP_ERR_NO_MEM;
@@ -576,6 +817,10 @@ void break_action_deinit(void)
         flow.timer = NULL;
     }
     /* Có thể khởi tạo lại menu trên cùng màn Home sau lỗi đăng ký. */
+    if (relax.edge) lv_obj_delete(relax.edge);
+    if (relax.paused) lv_obj_delete(relax.paused);
+    if (relax.progress) lv_obj_delete(relax.progress);
+    memset(&relax, 0, sizeof(relax));
     if (widgets.auto_relax_progress) {
         lv_obj_delete(widgets.auto_relax_progress);
         widgets.auto_relax_progress = NULL;
@@ -584,9 +829,13 @@ void break_action_deinit(void)
         lv_obj_delete(widgets.stretch_progress);
         widgets.stretch_progress = NULL;
     }
-    if (widgets.scene) {
-        lv_obj_delete(widgets.scene);
-        widgets.scene = NULL;
+    if (widgets.relax_scene) {
+        lv_obj_delete(widgets.relax_scene);
+        widgets.relax_scene = NULL;
+    }
+    if (widgets.stretch_scene) {
+        lv_obj_delete(widgets.stretch_scene);
+        widgets.stretch_scene = NULL;
         widgets.mascot = NULL;
     }
 }

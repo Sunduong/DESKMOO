@@ -21,16 +21,18 @@ else()
 endif()
 
 set(packer "${CMAKE_CURRENT_LIST_DIR}/../../tool/pack_home_rgb565.py")
-set(stretch_png "${CMAKE_CURRENT_LIST_DIR}/../DESKMOO_UI/images/background/stretch_background.png")
-set(stretch_packed "${CMAKE_CURRENT_BINARY_DIR}/stretch_rgb565.c")
-add_custom_command(
-    OUTPUT "${stretch_packed}"
-    COMMAND "${image_python}" "${packer}" "${stretch_png}" "${stretch_packed}"
-    DEPENDS "${packer}" "${stretch_png}"
-    COMMENT "Packing Stretch background as RGB565 for the LCD"
-    VERBATIM
-)
-target_sources(${COMPONENT_LIB} PRIVATE "${stretch_packed}")
+foreach(scene IN ITEMS stretch relax)
+    set(background_png "${CMAKE_CURRENT_LIST_DIR}/../DESKMOO_UI/images/background/${scene}_background.png")
+    set(background_packed "${CMAKE_CURRENT_BINARY_DIR}/${scene}_rgb565.c")
+    add_custom_command(
+        OUTPUT "${background_packed}"
+        COMMAND "${image_python}" "${packer}" "${background_png}" "${background_packed}"
+        DEPENDS "${packer}" "${background_png}"
+        COMMENT "Packing ${scene} background as RGB565 for the LCD"
+        VERBATIM
+    )
+    target_sources(${COMPONENT_LIB} PRIVATE "${background_packed}")
+endforeach()
 
 set(progress_dir "${CMAKE_CURRENT_LIST_DIR}/../DESKMOO_UI/images/progress_bar")
 set(progress_packer "${CMAKE_CURRENT_LIST_DIR}/../../tool/pack_progress_bar.py")

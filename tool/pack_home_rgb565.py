@@ -1,4 +1,4 @@
-"""Pack the Home layers or the Stretch PNG for the RGB565 LCD."""
+"""Pack the Home layers or a break background PNG for the RGB565 LCD."""
 
 import re
 import sys
@@ -57,12 +57,12 @@ def compose(background_path, worker_path, layout_path):
     return width, height, result
 
 
-def pack_stretch(path):
+def pack_background(path):
     from PIL import Image
 
     with Image.open(path) as image:
         if image.size != (480, 320):
-            raise ValueError(f"{path}: expected a 480x320 Stretch background")
+            raise ValueError(f"{path}: expected a 480x320 background")
         pixels = bytearray()
         rgb = image.convert("RGB").load()
         for y in range(image.height):
@@ -108,6 +108,6 @@ const lv_image_dsc_t worker_base_data = {
 if __name__ == "__main__":
     *inputs, output = map(Path, sys.argv[1:])
     if len(inputs) == 1:
-        write_image(output, "stretch_background", *pack_stretch(inputs[0]))
+        write_image(output, inputs[0].stem, *pack_background(inputs[0]))
     else:
         write_image(output, "home_background_data", *compose(*inputs))

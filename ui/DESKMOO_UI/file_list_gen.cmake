@@ -62,6 +62,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation10_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_animation11_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/relax_box_transition_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_parent_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/relax_parent_mini_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/reset_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/reset_highlight_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/settings_focused_data.c
